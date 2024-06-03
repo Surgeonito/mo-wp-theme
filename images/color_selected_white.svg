@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="31px" height="31px" viewBox="0 0 31 31" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <g id="Symbols" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Button-/-Filter-/-Color-/-Selected" transform="translate(-16.000000, 3.000000)">
+            <g id="Group" transform="translate(17.000000, -2.000000)">
+                <circle id="Oval" stroke="#ffffff" fill-rule="nonzero" cx="14.5" cy="14.5" r="14.5"></circle>
+                <g id="Checkmark-/-black" transform="translate(8.000000, 10.000000)" fill="#ffffff">
+                    <path d="M11.4584409,0.287494517 L4.41784771,7.33758282 L1.79720883,4.71694393 C1.4601339,4.39221259 0.754650317,4.26972621 0.309331608,4.72453999 C-0.132189073,5.17745475 -0.061925567,5.90667601 0.274199855,6.22950833 L3.66963632,9.63254085 C3.83864854,9.79490652 4.21085522,10 4.43209031,10 C4.65332541,10 4.97805675,9.82339173 5.14706897,9.66102606 L13.0023391,1.81050349 C13.3384645,1.48672166 13.412526,0.736611253 12.9634093,0.295090572 C12.507646,-0.154026165 11.7955159,-0.0362873162 11.4584409,0.287494517" id="confirmation-copy-2"></path>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

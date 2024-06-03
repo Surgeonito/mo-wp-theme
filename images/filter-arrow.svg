@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="23px" height="19px" viewBox="0 0 23 19" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <g id="Visual-Design---Desktop" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" stroke-linecap="round">
+        <g id="1.1-Filter-by-(Desktop)" transform="translate(-357.000000, -102.000000)" stroke="#000000" stroke-width="2">
+            <g id="Group" transform="translate(368.500000, 111.500000) scale(-1, 1) translate(-368.500000, -111.500000) translate(358.000000, 103.000000)">
+                <g id="Group-2">
+                    <g id="Group-3">
+                        <g id="Icon-/-Navigation-/-Back" transform="translate(15.952174, 8.500000) scale(-1, 1) translate(-15.952174, -8.500000) translate(11.452174, 0.000000)" fill-rule="nonzero" stroke-linejoin="round">
+                            <polyline id="Path-2-Copy-6" transform="translate(4.382609, 8.500000) rotate(90.000000) translate(-4.382609, -8.500000) " points="-4.1173913 4.1173913 4.3826087 12.8826087 12.8826087 4.1173913"></polyline>
+                        </g>
+                        <path d="M-8.55599649e-13,8.5 L20.4521739,8.5" id="Line-5"></path>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

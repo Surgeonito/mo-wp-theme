@@ -1,0 +1,19 @@
+--- Edit to fix return type in backend ---
+Location /plugins/woocommerce-warranty/templates
+Name List.php
+Line number 186 and Edit $requests_str variable Added Remake option
+Even though it is in template folder it is included as php which cannot be overridden. May be in future it can be overridden
+
+
+
+--- Edit to change color in chat based on user type ---
+Location /plugins/woocommerce-warranty/templates
+Name list-item-notes.php
+Line 17 to 21 added class based on author and on line 24 added author class
+Even though it is in template folder it is included as php which cannot be overridden. May be in future it can be overridden
+
+
+--- Edit to delete no result found text ---
+Location wp-content/plugins/woocommerce-warranty/includes/
+File class-warranty-shortcodes.php
+Line 25, 30

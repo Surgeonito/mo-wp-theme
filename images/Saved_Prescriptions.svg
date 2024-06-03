@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="56px" height="66px" viewBox="0 0 56 66" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 55.2 (78181) - https://sketchapp.com -->
+    <title>Illustration / Saved Prescriptions Copy</title>
+    <desc>Created with Sketch.</desc>
+    <g id="Visual-Design---Desktop" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="6.0-My-Account-(Desktop)" transform="translate(-453.000000, -440.000000)">
+            <g id="Illustration-/-Saved-Prescriptions" transform="translate(429.000000, 418.000000)">
+                <g id="Group-22">
+                    <path d="M42.3086165,91.6752983 C43.914472,91.6752983 51.8386437,89.0484069 63.049049,81.7464209 C66.5249443,79.482369 73.6346938,68.8942568 77.363581,66.0012916 C82.9805926,61.6434718 84.7555544,65.1906063 85.374421,64.862846 C90.6877706,62.0488232 92.7782672,60.5556628 92.7782672,54.1498026 C92.7782672,50.256837 89.6343046,48.2887319 87.3936518,45.4454547 C85.9733991,43.6432245 75.9759382,39.7564039 70.9131157,33.5647881 C64.9954656,26.3277548 63.8395305,16.8 60.9401847,16.8 C55.8716962,16.8 45.2884492,35.7930017 42.2034867,39.3196303 C39.6320613,42.2592 14.7,50.041841 14.7,54.2445633 C14.7,58.7228206 36.1156798,66.5293636 36.1156798,70.6799263 C36.1156798,76.7060132 37.5171082,91.6752983 42.3086165,91.6752983 Z" id="Oval" fill="#E6F0F2" transform="translate(53.739134, 54.237649) scale(-1, 1) rotate(-51.000000) translate(-53.739134, -54.237649) "></path>
+                    <rect id="Rectangle" stroke="#000000" stroke-width="0.525" x="29.5643831" y="25.3436054" width="44.975" height="56.875"></rect>
+                    <text id="Rx" font-family="Helvetica" font-size="14" font-weight="normal" fill="#000000">
+                        <tspan x="46.9967073" y="44.6811054">R</tspan>
+                        <tspan x="48.5518831" y="61.6811054">x</tspan>
+                    </text>
+                    <path d="M36.9072885,55.214317 L67.6214257,55.214317" id="Line" stroke="#000000" stroke-width="0.525" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <path d="M36.9072885,64.314317 L67.6214257,64.314317" id="Line-Copy" stroke="#000000" stroke-width="0.525" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <path d="M36.9072885,73.414317 L67.6214257,73.414317" id="Line-Copy-2" stroke="#000000" stroke-width="0.525" stroke-linecap="round" stroke-linejoin="round"></path>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

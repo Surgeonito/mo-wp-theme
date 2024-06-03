@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="9px" height="15px" viewBox="0 0 9 15" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 57.1 (83088) - https://sketch.com -->
+    <title>Icon / Navigation / Back</title>
+    <desc>Created with Sketch.</desc>
+    <g id="Symbols" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round">
+        <g id="Navigation-Bar-/-Modal" transform="translate(-17.000000, -95.000000)" fill-rule="nonzero" stroke="#000000" stroke-width="1.5">
+            <g id="Icon-/-Navigation-/-Back" transform="translate(15.000000, 90.000000)">
+                <polyline id="Path-2-Copy-6" transform="translate(6.666667, 12.500000) rotate(90.000000) translate(-6.666667, -12.500000) " points="8.8817842e-16 9.16666667 6.66666667 15.8333333 13.3333333 9.16666667"></polyline>
+            </g>
+        </g>
+    </g>
+</svg>

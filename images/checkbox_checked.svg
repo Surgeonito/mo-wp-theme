@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="20px" height="20px" viewBox="0 0 20 20" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 55.2 (78181) - https://sketchapp.com -->
+    <title>Group</title>
+    <desc>Created with Sketch.</desc>
+    <g id="Symbols" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Button-/-Checkbox-/-Selected">
+            <g id="Group">
+                <g id="Rectangle-2" fill="#5AAFD6" stroke="#5AAFD6">
+                    <rect id="Rectangle" x="0.5" y="0.5" width="19" height="19" rx="1"></rect>
+                </g>
+                <path d="M15.2189703,5.28749452 L8.32551885,12.3375828 L5.75964886,9.71694393 C5.42961848,9.39221259 4.73887884,9.26972621 4.30286687,9.72453999 C3.87057355,10.1774548 3.93936862,10.906676 4.26846934,11.2295083 L7.59294438,14.6325409 C7.7584244,14.7949065 8.12285231,15 8.3394638,15 C8.55607529,15 8.87402005,14.8233917 9.03950007,14.6610261 L16.7306024,6.81050349 C17.0597031,6.48672166 17.1322169,5.73661125 16.6924862,5.29509057 C16.246248,4.84597384 15.5490007,4.96371268 15.2189703,5.28749452" id="confirmation-copy" fill="#FFFFFF"></path>
+            </g>
+        </g>
+    </g>
+</svg>

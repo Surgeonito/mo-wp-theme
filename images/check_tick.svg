@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="14px" height="12px" viewBox="0 0 14 12" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 54.1 (76490) - https://sketchapp.com -->
+    <title>confirmation copy 2</title>
+    <desc>Created with Sketch.</desc>
+    <defs>
+        <path d="M17.9341805,8.19736265 L10.9570029,15.6185082 L8.35996848,12.859941 C8.02592963,12.5181185 7.32680044,12.3891855 6.88549278,12.8679368 C6.44794894,13.3446892 6.51757957,14.1122905 6.85067747,14.452114 L10.2155307,18.0342535 C10.3830206,18.2051648 10.7518748,18.4210526 10.9711172,18.4210526 C11.1903596,18.4210526 11.512166,18.2351492 11.6796559,18.064238 L19.4641725,9.80052999 C19.7972704,9.45970701 19.8706648,8.67011711 19.4255934,8.2053585 C18.9739352,7.73260404 18.2682193,7.85653967 17.9341805,8.19736265" id="path-1"></path>
+    </defs>
+    <g id="Symbols" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Icon-/-Breadcrumbs-/-Completed" transform="translate(-6.000000, -7.000000)" fill="#237EA8">
+            <g id="Group-Copy-3">
+                <g id="confirmation-copy-2">
+                    <use xlink:href="#path-1"></use>
+                    <use xlink:href="#path-1"></use>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

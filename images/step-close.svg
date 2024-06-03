@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="14px" height="13px" viewBox="0 0 14 13" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 55.2 (78181) - https://sketchapp.com -->
+    <title>Icon / Navigation / Close</title>
+    <desc>Created with Sketch.</desc>
+    <g id="Symbols" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round">
+        <g id="Navigation-/-White-/-Desktop_Modal-back-button" transform="translate(-1381.000000, -23.000000)" stroke="#000000">
+            <g id="Icon-/-Navigation-/-Close" transform="translate(1375.000000, 17.000000)">
+                <g id="Group" transform="translate(6.666667, 6.666667)">
+                    <path d="M0.61261475,0.324074074 L12.3757369,11.4680846" id="Line" stroke-width="1.5" fill-rule="nonzero"></path>
+                    <path d="M0.61261475,0.324074074 L12.3757369,11.4680846" id="Line" stroke-width="1.5" fill-rule="nonzero" transform="translate(6.494176, 5.896079) scale(-1, 1) translate(-6.494176, -5.896079) "></path>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>
