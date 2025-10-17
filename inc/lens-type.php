@@ -31,10 +31,6 @@ function getLensType() {
                 <td class="woocommerce-product-attributes-item__value"><img src="<?php echo get_stylesheet_directory_uri()?>/images/Yes.svg" alt="High Definition yes"></td>
             </tr>
             <?php } ?>
-            <tr class="woocommerce-product-attributes-item">
-                <th class="woocommerce-product-attributes-item__label">No Prescription</th>
-                <td class="woocommerce-product-attributes-item__value"><img src="<?php echo get_stylesheet_directory_uri()?>/images/Free.svg" alt="No Prescription free"></td>
-            </tr>
         </table>
     </div>
 </div>

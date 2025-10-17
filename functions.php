@@ -1,4 +1,19 @@
 <?php
+define('OLD_KLAVIYO', false);
+
+use Klaviyo\Klaviyo as Klaviyo;
+use Klaviyo\Model\EventModel as KlaviyoEvent;
+if(OLD_KLAVIYO){
+    /*START - Mansoor - Klaviyo custom metric trigger status of order changed*/
+    include_once( dirname(__FILE__) . '/Klaviyo/Klaviyo.php' );
+    include_once( dirname(__FILE__) . '/Klaviyo/KlaviyoAPI.php' );
+    include_once( dirname(__FILE__) . '/Klaviyo/PublicAPI.php' );
+    include_once( dirname(__FILE__) . '/Klaviyo/Model/BaseModel.php' );
+    include_once( dirname(__FILE__) . '/Klaviyo/Model/EventModel.php' );
+    include_once( dirname(__FILE__) . '/Klaviyo/Model/ProfileModel.php' );
+    include_once( dirname(__FILE__) . '/Klaviyo/Exception/KlaviyoException.php' );
+}
+require_once dirname( __FILE__ ) . '/pla/product-csv-func_newcode.php';
 /*START optimization*/
 add_filter( 'gutenberg_use_widgets_block_editor', '__return_false' );
 add_filter( 'use_widgets_block_editor', '__return_false' );
@@ -53,16 +68,16 @@ add_action( 'wp_enqueue_scripts', 'add_avada_child_stylesheet' );
 function add_avada_child_stylesheet() {
 
 
-  $url= $_SERVER['SERVER_NAME'] . $_SERVER['REQUEST_URI'];
-  if (strpos($url,'request-warranty') !== false || is_page('return-center')) {
-    wp_enqueue_script( 'warranties_list', plugins_url( 'assets/js/list.js', WooCommerce_Warranty::$plugin_file ), array('jquery') );
-    wp_localize_script( 'warranties_list', 'ajaxurl',  admin_url( 'admin-ajax.php' ) );
+    $url= $_SERVER['SERVER_NAME'] . $_SERVER['REQUEST_URI'];
+    if (strpos($url,'request-warranty') !== false || is_page('return-center')) {
+        wp_enqueue_script( 'warranties_list', plugins_url( 'assets/js/list.js', WooCommerce_Warranty::$plugin_file ), array('jquery') );
+        wp_localize_script( 'warranties_list', 'ajaxurl',  admin_url( 'admin-ajax.php' ) );
 
-    wp_enqueue_style( 'warranty_admin_css', plugins_url( 'assets/css/admin.css', WooCommerce_Warranty::$plugin_file) );
-  }
+        wp_enqueue_style( 'warranty_admin_css', plugins_url( 'assets/css/admin.css', WooCommerce_Warranty::$plugin_file) );
+    }
 
 
-  wp_enqueue_style( 'avada-child-style', get_stylesheet_directory_uri() . '/style.css', false, '11.66', 'all' );
+    wp_enqueue_style( 'avada-child-style', get_stylesheet_directory_uri() . '/style.css', false, '11.66', 'all' );
 
     if (!is_admin()){
         wp_deregister_script( 'jquery' );
@@ -161,21 +176,21 @@ add_action( 'wp_head', 'GTM_head_script_on_all_page' );
 
 
 function gtm_content_after_body_open_tag() {
-  if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-      $ip = $_SERVER['HTTP_CLIENT_IP'];
-  } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-      $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
-  } else {
-      $ip = $_SERVER['REMOTE_ADDR'];
-  }
-  if ( $ip != '73.206.212.25' ):
-?>
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TR7SPTQ"
-height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->
-<?php
-  endif;
+    if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
+        $ip = $_SERVER['HTTP_CLIENT_IP'];
+    } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
+    } else {
+        $ip = $_SERVER['REMOTE_ADDR'];
+    }
+    if ( $ip != '73.206.212.25' ):
+        ?>
+        <!-- Google Tag Manager (noscript) -->
+        <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TR7SPTQ"
+                          height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+        <!-- End Google Tag Manager (noscript) -->
+    <?php
+    endif;
 }
 add_action('avada_before_body_content', 'gtm_content_after_body_open_tag');
 
@@ -186,12 +201,12 @@ function GTM_head_script_on_confirmation_page() {
     $prodid = '';
     $ecomm_category = '';
     $totalvalue = '';
-?>
+    ?>
 
-<script>
-var dataLayer = window.dataLayer || [];
-<?php
-    if(is_wc_endpoint_url( 'order-received' )){
+    <script>
+        var dataLayer = window.dataLayer || [];
+        <?php
+        if(is_wc_endpoint_url( 'order-received' )){
 
         global $wp;
 
@@ -206,91 +221,91 @@ var dataLayer = window.dataLayer || [];
         $order_totalvalue = $order->get_total();
         $ecomm_pagetype = 'purchase';
         $totalvalue = $order_totalvalue;
-    ?>
-    dataLayer.push({
-       'transactionId': <?php echo $order_id; ?>,
-       'transactionTotal': <?php echo $order_totalvalue; ?>,
-       'transactionProducts': [<?php $prod_id_list = array();
-       foreach ( $order_items as $key=>$item ):
-           $product = $order->get_product_from_item( $item );
-           $sku = $product->get_sku();
-           $name = $product->get_name();
-           $prod_id_list[] = '"'.$product->get_id().'"';
-           $qty = $item['qty'];
-           $price = $order->get_line_total( $item, true, true );
-           $subtotal = $order->get_line_subtotal( $item, true, true );
-       ?><?php if($i>0) echo ","; ?>{
-           'sku': '<?php echo $sku;?>',
-           'name': '<?php echo $name; ?>',
-           'price': <?php echo $price; ?>,
-           'quantity': <?php echo $qty; ?>
-}<?php $i++; endforeach; ?>]
-    });
-<?php
-    $prodid = implode( ",", $prod_id_list );
-    $prodid = '[' .$prodid. ']';
-    }else{
+        ?>
+        dataLayer.push({
+            'transactionId': <?php echo $order_id; ?>,
+            'transactionTotal': <?php echo $order_totalvalue; ?>,
+            'transactionProducts': [<?php $prod_id_list = array();
+                foreach ( $order_items as $key=>$item ):
+                $product = $order->get_product_from_item( $item );
+                $sku = $product->get_sku();
+                $name = $product->get_name();
+                $prod_id_list[] = '"'.$product->get_id().'"';
+                $qty = $item['qty'];
+                $price = $order->get_line_total( $item, true, true );
+                $subtotal = $order->get_line_subtotal( $item, true, true );
+                ?><?php if($i>0) echo ","; ?>{
+                'sku': '<?php echo $sku;?>',
+                'name': '<?php echo $name; ?>',
+                'price': <?php echo $price; ?>,
+                'quantity': <?php echo $qty; ?>
+            }<?php $i++; endforeach; ?>]
+        });
+        <?php
+        $prodid = implode( ",", $prod_id_list );
+        $prodid = '[' .$prodid. ']';
+        }else{
 
-    if(is_front_page()){
-        $ecomm_pagetype = 'home';
-    }elseif(is_product()){
-        $ecomm_pagetype = 'product';
-        global $product;
-        $prodid = '"'.$product->get_id().'"';
-        $totalvalue = $product->get_price();
-        $ecomm_category = get_product_primary_category();
-    }elseif(is_cart()){
-        $ecomm_pagetype = 'cart';
-        $cart = WC()->cart->get_cart();
-        $totalvalue = WC()->cart->get_cart_contents_total();
-        $ecomm_category = '';
-        $prod_id_list = array();
-        foreach( $cart as $cart_item ){
-            //$product = wc_get_product( $cart_item['product_id'] );
-            $prod_id_list[] = '"'.$cart_item['product_id'].'"';
+            if(is_front_page()){
+                $ecomm_pagetype = 'home';
+            }elseif(is_product()){
+                $ecomm_pagetype = 'product';
+                global $product;
+                $prodid = '"'.$product->get_id().'"';
+                $totalvalue = $product->get_price();
+                $ecomm_category = get_product_primary_category();
+            }elseif(is_cart()){
+                $ecomm_pagetype = 'cart';
+                $cart = WC()->cart->get_cart();
+                $totalvalue = WC()->cart->get_cart_contents_total();
+                $ecomm_category = '';
+                $prod_id_list = array();
+                foreach( $cart as $cart_item ){
+                    //$product = wc_get_product( $cart_item['product_id'] );
+                    $prod_id_list[] = '"'.$cart_item['product_id'].'"';
+                }
+                $prodid = implode( ",", $prod_id_list );
+                $prodid = '[' .$prodid. ']';
+            }elseif ( is_product_category() ) {
+                $ecomm_pagetype = 'category';
+                global $wp_query;
+                $ecomm_category = $wp_query->get_queried_object()->name;
+                $totalvalue = '';
+                $prod_id_list = array();
+                $args = array( 'post_type' => 'product', 'posts_per_page' => 3, 'product_cat' => $ecomm_category );
+                $loop = new WP_Query( $args );
+                while ( $loop->have_posts() ) : $loop->the_post(); global $product;
+                    $prod_id_list[] = '"'.$loop->post->ID.'"';
+                endwhile;
+                wp_reset_query();
+                $prodid = implode( ",", $prod_id_list );
+                $prodid = '[' .$prodid. ']';
+            }elseif ( is_search() ) {
+                $ecomm_pagetype = 'searchresults';
+            }elseif(!is_checkout()){
+                $ecomm_pagetype = 'other';
+            }
         }
-        $prodid = implode( ",", $prod_id_list );
-        $prodid = '[' .$prodid. ']';
-    }elseif ( is_product_category() ) {
-        $ecomm_pagetype = 'category';
-        global $wp_query;
-        $ecomm_category = $wp_query->get_queried_object()->name;
-        $totalvalue = '';
-        $prod_id_list = array();
-        $args = array( 'post_type' => 'product', 'posts_per_page' => 3, 'product_cat' => $ecomm_category );
-        $loop = new WP_Query( $args );
-        while ( $loop->have_posts() ) : $loop->the_post(); global $product;
-            $prod_id_list[] = '"'.$loop->post->ID.'"';
-        endwhile;
-        wp_reset_query();
-        $prodid = implode( ",", $prod_id_list );
-        $prodid = '[' .$prodid. ']';
-    }elseif ( is_search() ) {
-        $ecomm_pagetype = 'searchresults';
-    }elseif(!is_checkout()){
-        $ecomm_pagetype = 'other';
-    }
-}
-?>
-<?php if(!empty($ecomm_pagetype)){ ?>
-    dataLayer.push({
-    'event': 'fireRemarketingTag',
-    'google_tag_params': {
-      'ecomm_pagetype': '<?php echo $ecomm_pagetype; ?>'<?php if(!empty($prodid)){ ?>,
-      'ecomm_prodid': <?php echo $prodid; ?><?php } if(!empty($totalvalue)){?>,
-      'ecomm_totalvalue': <?php echo $totalvalue; ?><?php } if(!empty($ecomm_category)){?>,
-      'ecomm_category': '<?php echo addslashes($ecomm_category); ?>'<?php } ?>}
-    });
-<?php } ?>
-</script>
-<?php
+        ?>
+        <?php if(!empty($ecomm_pagetype)){ ?>
+        dataLayer.push({
+            'event': 'fireRemarketingTag',
+            'google_tag_params': {
+                'ecomm_pagetype': '<?php echo $ecomm_pagetype; ?>'<?php if(!empty($prodid)){ ?>,
+                'ecomm_prodid': <?php echo $prodid; ?><?php } if(!empty($totalvalue)){?>,
+                'ecomm_totalvalue': <?php echo $totalvalue; ?><?php } if(!empty($ecomm_category)){?>,
+                'ecomm_category': '<?php echo addslashes($ecomm_category); ?>'<?php } ?>}
+        });
+        <?php } ?>
+    </script>
+    <?php
 }
 add_action( 'wp_head', 'GTM_head_script_on_confirmation_page' );
 
 
 
 function date_current_year_func() {
-	return date("Y");
+    return date("Y");
 }
 add_shortcode( 'date_current_year', 'date_current_year_func' );
 
@@ -356,20 +371,20 @@ function mo_yith_social_login_checkout_template( $located, $template_name, $args
 
 
 function chat_module_shortcode_content() {
-  $message = '<a href="javascript:void(0);" onclick="olark(\'api.box.expand\')">Connect with customer<br>service specialist</a>';
-  return $message;
+    $message = '<a href="javascript:void(0);" onclick="olark(\'api.box.expand\')">Connect with customer<br>service specialist</a>';
+    return $message;
 }
 add_shortcode('chat_module_short', 'chat_module_shortcode_content');
 
 
 function mo_avada_after_main_container_func(){
-  if(!is_cart() && !is_checkout() && !is_page('contact')){
-    ?>
-    <div class="chat_button_all_pages"><a href="/contact/" target="_blank"><span class="icon_chat">
+    if(!is_cart() && !is_checkout() && !is_page('contact')){
+        ?>
+        <div class="chat_button_all_pages"><a href="/contact/" target="_blank"><span class="icon_chat">
   		<svg id="Layer_1" x="0" y="0" style="max-width:25px; color:#ffffff;" viewBox="0 0 15 16" xml:space="preserve" aria-hidden="true"><path d="M1.3,16c-0.7,0-1.1-0.3-1.2-0.8c-0.3-0.8,0.5-1.3,0.8-1.5c0.6-0.4,0.9-0.7,1-1c0-0.2-0.1-0.4-0.3-0.7c0,0,0-0.1-0.1-0.1 C0.5,10.6,0,9,0,7.4C0,3.3,3.4,0,7.5,0C11.6,0,15,3.3,15,7.4s-3.4,7.4-7.5,7.4c-0.5,0-1-0.1-1.5-0.2C3.4,15.9,1.5,16,1.5,16 C1.4,16,1.4,16,1.3,16z M3.3,10.9c0.5,0.7,0.7,1.5,0.6,2.2c0,0.1-0.1,0.3-0.1,0.4c0.5-0.2,1-0.4,1.6-0.7c0.2-0.1,0.4-0.2,0.6-0.1 c0,0,0.1,0,0.1,0c0.4,0.1,0.9,0.2,1.4,0.2c3,0,5.5-2.4,5.5-5.4S10.5,2,7.5,2C4.5,2,2,4.4,2,7.4c0,1.2,0.4,2.4,1.2,3.3 C3.2,10.8,3.3,10.8,3.3,10.9z"></path></svg>
   	</span><span class="text_chat">Chat</span></a></div>
-    <?php
-  }
+        <?php
+    }
 }
 add_action( 'avada_after_main_container', 'mo_avada_after_main_container_func' );
 
@@ -496,29 +511,29 @@ add_action( 'woocommerce_after_single_product_summary', 'get_product_tab_templat
 function get_product_tab_templates_displayed() {
 
     echo '<div class="product-summary-frame-dimensions">';
-        getFrameDimensions();
+    getFrameDimensions();
     echo '</div>';
 
     echo '<div class="product-summary-additional-information">';
-        echo '<div class="product-summary-additional-information-left-half">';
-            woocommerce_product_additional_information_tab();
-        echo '</div>';
-        echo '<div class="product-summary-additional-information-right-half">';
-            getLensType();
-        echo '</div>';
+    echo '<div class="product-summary-additional-information-left-half">';
+    woocommerce_product_additional_information_tab();
+    echo '</div>';
+    echo '<div class="product-summary-additional-information-right-half">';
+    getLensType();
+    echo '</div>';
     echo '</div>';
 
     echo '<div class="product-summary-post-content">';
-        woocommerce_product_description_tab();
+    woocommerce_product_description_tab();
     echo '</div>';
 
     echo '<div class="product-summary-faqs-content product-summary-post-content">';
-        woo_product_tab_faqs_content();
+    woo_product_tab_faqs_content();
     echo '</div>';
 
     echo '<div class="product-summary-comments">';
-        echo '<h3>Reviews</h3>';
-        comments_template();
+    echo '<h3>Reviews</h3>';
+    comments_template();
     echo '</div>';
 }
 
@@ -526,8 +541,8 @@ function get_product_tab_templates_displayed() {
 
 /* Increase Woocommerce Variation Threshold */
 function wc_ajax_variation_threshold_modify( $threshold, $product ){
- $threshold = '111';
- return  $threshold;
+    $threshold = '111';
+    return  $threshold;
 }
 add_filter( 'woocommerce_ajax_variation_threshold','wc_ajax_variation_threshold_modify', 10, 2 );
 
@@ -584,15 +599,15 @@ add_action('admin_menu', 'pcv_disable_dashboard_widgets');
 
 
 function pcv_empty_cart_page() {
-	if ( is_cart() && WC()->cart->is_empty()) {
+    if ( is_cart() && WC()->cart->is_empty()) {
         echo '<div class="empty_cart_message_icon">';
-            echo 'Your cart is empty!';
+        echo 'Your cart is empty!';
         echo '</div>';
         echo '<div class="empty_cart_buttons">';
-            dynamic_sidebar( 'Empty Cart Buttons' );
+        dynamic_sidebar( 'Empty Cart Buttons' );
         echo '</div>';
         echo '<style>p.cart-empty,p.return-to-shop{display:none;}</style>';
-	}
+    }
 }
 add_action( 'woocommerce_cart_is_empty', 'pcv_empty_cart_page' );
 //add_action( 'woocommerce_check_cart_items', 'pcv_empty_cart_page' );
@@ -600,7 +615,7 @@ add_action( 'woocommerce_cart_is_empty', 'pcv_empty_cart_page' );
 
 
 function mo_checkout_wc_terms( $terms_is_checked ) {
-	return true;
+    return true;
 }
 add_filter( 'woocommerce_terms_is_checked', 'mo_checkout_wc_terms', 10 );
 add_filter( 'woocommerce_terms_is_checked_default', 'mo_checkout_wc_terms', 10 );
@@ -671,14 +686,14 @@ add_action( 'woocommerce_before_cart_table', 'pcv_before_cart_table', 20 );
 */
 
 function mo_hide_shipping_when_free_is_available( $rates ) {
-	$free = array();
-	foreach ( $rates as $rate_id => $rate ) {
-		if ( 'free_shipping' === $rate->method_id ) {
-			$free[ $rate_id ] = $rate;
-			break;
-		}
-	}
-	return ! empty( $free ) ? $free : $rates;
+    $free = array();
+    foreach ( $rates as $rate_id => $rate ) {
+        if ( 'free_shipping' === $rate->method_id ) {
+            $free[ $rate_id ] = $rate;
+            break;
+        }
+    }
+    return ! empty( $free ) ? $free : $rates;
 }
 add_filter( 'woocommerce_package_rates', 'mo_hide_shipping_when_free_is_available', 101 );
 function action_woocommerce_after_cart_totals(  ) {
@@ -688,7 +703,7 @@ function action_woocommerce_after_cart_totals(  ) {
 add_action( 'woocommerce_after_cart_totals', 'action_woocommerce_after_cart_totals', 10, 0 );
 
 function MO_woocommerce_before_cart_content(  ) {
-  echo '<div class="uspBlock"><ul class="usps"><li><img src="/wp-content/themes/Avada-child/images/price.png" alt=""> Lowest Price</li><li><img src="/wp-content/themes/Avada-child/images/save.png" alt=""> Save With HSA &amp; FSA</li><li><img src="/wp-content/themes/Avada-child/images/return.png" alt=""> 30 Day Returns</li></ul></div>';
+    echo '<div class="uspBlock"><ul class="usps"><li><img src="/wp-content/themes/Avada-child/images/price.png" alt=""> Lowest Price</li><li><img src="/wp-content/themes/Avada-child/images/save.png" alt=""> Save With HSA &amp; FSA</li><li><img src="/wp-content/themes/Avada-child/images/return.png" alt=""> 30 Day Returns</li></ul></div>';
 };
 add_action( 'woocommerce_before_cart', 'MO_woocommerce_before_cart_content', 10, 0 );
 
@@ -740,8 +755,138 @@ function woocommerce_thankyou_order_received_text_func( $strength ) {
 }
 add_filter( 'woocommerce_thankyou_order_received_text', 'woocommerce_thankyou_order_received_text_func', 10 );
 
+function klaviyo_triggers_for_tm_options($order_id,$event_trigger_name){
+    $order = new WC_Order( $order_id );
+
+    $email_identify = $order->get_billing_email();
+    $first_name = $order->get_billing_first_name();
+    $last_name = $order->get_billing_last_name();
+    $order_address = $order->get_address();
+
+    $x=0;
+    foreach( $order->get_items() as $item_id => $item ) {
+        $order_items_array[$x]=array(
+            'product_id' => (int) $item->get_product_id(),
+            'variation_id' => (int) $item->get_variation_id(),
+            'name' => (string) addslashes($item->get_name()),
+            'quantity' => (int) $item->get_quantity(),
+        );
+        $x++;
+    }
+
+    if(OLD_KLAVIYO){
+        $client = new Klaviyo('pk_d253070c08274c1b4beff60b0f7eb648b3', 'KMjqE5');
+        $event = new KlaviyoEvent(
+            array(
+                'event' => $event_trigger_name,
+                'customer_properties' => array(
+                    '$email'      =>  $email_identify,
+                    '$first_name' =>  $first_name,
+                    '$last_name'  =>  $last_name
+                ),
+                'properties' => array(
+                    'order_id'        =>  $order_id,
+                    'order_address'   =>  $order_address,
+                    'order_items'     =>  $order_items_array,
+                )
+            )
+        );
+        $client->PublicAPI->track( $event );
+    }else{
+        $curl = curl_init();
+        curl_setopt_array($curl, [
+            CURLOPT_URL => "https://a.klaviyo.com/api/events/",
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => "",
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 30,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => "POST",
+            CURLOPT_POSTFIELDS => json_encode([
+                'data' => [
+                    'type' => 'event',
+                    'attributes' => [
+                        'properties' => [
+                            'order_id'        =>  $order_id,
+                            'order_address'   =>  $order_address,
+                            'order_items'     =>  $order_items_array,
+                        ],
+                        'metric' => [
+                            'data' => [
+                                'type' => 'metric',
+                                'attributes' => [
+                                    'name' => $event_trigger_name
+                                ]
+                            ]
+                        ],
+                        'profile' => [
+                            'data' => [
+                                'type' => 'profile',
+                                'attributes' => [
+                                    'properties' => [
+                                        '$email' => $email_identify,
+                                        '$first_name' =>  $first_name,
+                                        '$last_name'  =>  $last_name
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]),
+            CURLOPT_HTTPHEADER => [
+                "Authorization: Klaviyo-API-Key pk_d253070c08274c1b4beff60b0f7eb648b3",
+                "accept: application/json",
+                "content-type: application/json",
+                "revision: 2024-02-15"
+            ],
+        ]);
+
+        $response = curl_exec($curl);
+        $err = curl_error($curl);
+
+        curl_close($curl);
+
+        if ($err) {
+            //echo "cURL Error #:" . $err;
+        } else {
+            //echo $response;
+        }
+    }
+}
 function MO_thanyou_section($order_id) {
-?>
+
+    //logic to change the order status depending on what TM options were selected
+    $order = wc_get_order( $order_id );
+    $send_it_later = false;
+    $send_pd_later = false;
+
+    foreach( $order->get_items() as $item_id => $item ) {
+
+        $arr_tm_epo = getTMoptionsValuesFromOrder($item_id, $item, $order );
+        if(is_array($arr_tm_epo)){
+            foreach ($arr_tm_epo as $key => $tm_epo_value) {
+                if(strpos($tm_epo_value['value'], 'send It later') !== false){
+                    $send_it_later = true;
+                    $event_name = 'Send rx later';
+                }
+                if(strpos($tm_epo_value['value'], 'Send PD later') !== false){
+                    $send_pd_later = true;
+                    $event_name = 'Send pd later';
+                }
+            }
+        }
+    }
+    if($send_pd_later == true){
+        $order->update_status('awaiting-pd');
+    }
+    if($send_it_later == true){
+        $order->update_status('awaiting-rx');
+    }
+    klaviyo_triggers_for_tm_options($order_id,$event_name);
+
+
+    ?>
     <section class="avada-order-customer-detail woocommerce-content-box full-width">
         <?php $order = wc_get_order($order_id); ?>
         <div class="shipping_address">
@@ -755,7 +900,7 @@ function MO_thanyou_section($order_id) {
         </div>
 
     </section>
-<?php
+    <?php
 }
 add_action('woocommerce_thankyou', 'MO_thanyou_section', 10, 1);
 /*
@@ -775,12 +920,12 @@ add_action( 'woocommerce_before_shop_loop', 'wc_catalog_dividier_func' , 40 );
 
 function change_post_types_slug( $args, $post_type ) {
 
-   /*item post type slug*/
-   if ( 'avada_faq' === $post_type ) {
-      $args['rewrite']['slug'] = 'faq';
-   }
+    /*item post type slug*/
+    if ( 'avada_faq' === $post_type ) {
+        $args['rewrite']['slug'] = 'faq';
+    }
 
-   return $args;
+    return $args;
 }
 add_filter( 'register_post_type_args', 'change_post_types_slug', 10, 2 );
 
@@ -788,30 +933,30 @@ add_filter( 'register_post_type_args', 'change_post_types_slug', 10, 2 );
 
 // START OVERRIDE LOGIN BOX FUNCTION TEXT ONLY
 if ( ! function_exists( 'avada_add_login_box_to_nav' ) ) {
-	/**
-	 * Add woocommerce cart to main navigation or top navigation.
-	 *
-	 * @param  string $items HTML for the main menu items.
-	 * @param  array  $args  Arguments for the WP menu.
-	 * @return string
-	 */
-	function avada_add_login_box_to_nav( $items, $args ) {
+    /**
+     * Add woocommerce cart to main navigation or top navigation.
+     *
+     * @param  string $items HTML for the main menu items.
+     * @param  array  $args  Arguments for the WP menu.
+     * @return string
+     */
+    function avada_add_login_box_to_nav( $items, $args ) {
 
-		$ubermenu = ( function_exists( 'ubermenu_get_menu_instance_by_theme_location' ) && ubermenu_get_menu_instance_by_theme_location( $args->theme_location ) ) ? true : false; // Disable woo cart on ubermenu navigations.
+        $ubermenu = ( function_exists( 'ubermenu_get_menu_instance_by_theme_location' ) && ubermenu_get_menu_instance_by_theme_location( $args->theme_location ) ) ? true : false; // Disable woo cart on ubermenu navigations.
 
-		if ( $ubermenu ) {
-			return $items;
-		}
+        if ( $ubermenu ) {
+            return $items;
+        }
 
-		if ( in_array( $args->theme_location, array( 'main_navigation', 'top_navigation', 'sticky_navigation' ) ) ) {
-			$is_enabled    = ( 'top_navigation' === $args->theme_location ) ? Avada()->settings->get( 'woocommerce_acc_link_top_nav' ) : Avada()->settings->get( 'woocommerce_acc_link_main_nav' );
-			$header_layout = Avada()->settings->get( 'header_layout' );
+        if ( in_array( $args->theme_location, array( 'main_navigation', 'top_navigation', 'sticky_navigation' ) ) ) {
+            $is_enabled    = ( 'top_navigation' === $args->theme_location ) ? Avada()->settings->get( 'woocommerce_acc_link_top_nav' ) : Avada()->settings->get( 'woocommerce_acc_link_main_nav' );
+            $header_layout = Avada()->settings->get( 'header_layout' );
 
-			if ( class_exists( 'WooCommerce' ) && $is_enabled ) {
-				$woo_account_page_link = wc_get_page_permalink( 'myaccount' );
+            if ( class_exists( 'WooCommerce' ) && $is_enabled ) {
+                $woo_account_page_link = wc_get_page_permalink( 'myaccount' );
 
-				if ( $woo_account_page_link ) {
-					$active_classes = ( is_account_page() ) ? ' current-menu-item current_page_item' : '';
+                if ( $woo_account_page_link ) {
+                    $active_classes = ( is_account_page() ) ? ' current-menu-item current_page_item' : '';
 
                     //START - if User is not logged in then display Sign in text
                     if(is_user_logged_in())
@@ -820,56 +965,56 @@ if ( ! function_exists( 'avada_add_login_box_to_nav' ) ) {
                         $my_account_link_contents = esc_html__( 'Sign In', 'Avada' );
                     //END - if User is not logged in then display Sign in text
 
-					$items .= '<li class="menu-item fusion-dropdown-menu menu-item-has-children fusion-custom-menu-item fusion-menu-login-box' . $active_classes . '">';
+                    $items .= '<li class="menu-item fusion-dropdown-menu menu-item-has-children fusion-custom-menu-item fusion-menu-login-box' . $active_classes . '">';
 
-					// If chosen in Theme Options, display the caret icon, as the my account item alyways has a dropdown.
-					$caret_icon = $caret_before = $caret_after = '';
-					if ( 'none' !== Avada()->settings->get( 'menu_display_dropdown_indicator' ) && 'v6' !== $header_layout ) {
-						$caret_icon = '<span class="fusion-caret"><i class="fusion-dropdown-indicator"></i></span>';
-					}
+                    // If chosen in Theme Options, display the caret icon, as the my account item alyways has a dropdown.
+                    $caret_icon = $caret_before = $caret_after = '';
+                    if ( 'none' !== Avada()->settings->get( 'menu_display_dropdown_indicator' ) && 'v6' !== $header_layout ) {
+                        $caret_icon = '<span class="fusion-caret"><i class="fusion-dropdown-indicator"></i></span>';
+                    }
 
-					if ( 'Right' === Avada()->settings->get( 'header_position' ) && ! is_rtl() || 'Left' === Avada()->settings->get( 'header_position' ) && is_rtl() ) {
-						$caret_before = $caret_icon;
-					} else {
-						$caret_after = $caret_icon;
-					}
-					$menu_highlight_style     = Avada()->settings->get( 'menu_highlight_style' );
+                    if ( 'Right' === Avada()->settings->get( 'header_position' ) && ! is_rtl() || 'Left' === Avada()->settings->get( 'header_position' ) && is_rtl() ) {
+                        $caret_before = $caret_icon;
+                    } else {
+                        $caret_after = $caret_icon;
+                    }
+                    $menu_highlight_style     = Avada()->settings->get( 'menu_highlight_style' );
 
-					$items .= '<a href="' . $woo_account_page_link . '" aria-haspopup="true" class="fusion-' . $menu_highlight_style . '-highlight">' . $caret_before . '<span class="menu-text">' . $my_account_link_contents . '</span>' . $caret_after;
+                    $items .= '<a href="' . $woo_account_page_link . '" aria-haspopup="true" class="fusion-' . $menu_highlight_style . '-highlight">' . $caret_before . '<span class="menu-text">' . $my_account_link_contents . '</span>' . $caret_after;
 
-					if ( 'main_navigation' === $args->theme_location && 'v6' !== $header_layout ) {
-						$items = apply_filters( 'avada_menu_arrow_hightlight', $items, true );
-					}
+                    if ( 'main_navigation' === $args->theme_location && 'v6' !== $header_layout ) {
+                        $items = apply_filters( 'avada_menu_arrow_hightlight', $items, true );
+                    }
 
-					$items .= '</a>';
+                    $items .= '</a>';
 
-					if ( 'v6' !== $header_layout ) {
-						if ( is_user_logged_in() ) {
+                    if ( 'v6' !== $header_layout ) {
+                        if ( is_user_logged_in() ) {
 
-							$account_endpoints = wc_get_account_menu_items();
-							unset( $account_endpoints['dashboard'] );
+                            $account_endpoints = wc_get_account_menu_items();
+                            unset( $account_endpoints['dashboard'] );
 
-							$items .= '<ul role="menu" class="sub-menu">';
-							foreach ( $account_endpoints as $endpoint => $label ) {
-								$active_classes = ( is_wc_endpoint_url( $endpoint ) ) ? ' current-menu-item current_page_item' : '';
+                            $items .= '<ul role="menu" class="sub-menu">';
+                            foreach ( $account_endpoints as $endpoint => $label ) {
+                                $active_classes = ( is_wc_endpoint_url( $endpoint ) ) ? ' current-menu-item current_page_item' : '';
 
-								$items .= '<li class="menu-item fusion-dropdown-submenu' . $active_classes . '">';
-								$items .= '<a href="' . esc_url( wc_get_account_endpoint_url( $endpoint ) ) . '">' . esc_html( $label ) . '</a>';
-								$items .= '</li>';
-							}
-							$items .= '</ul>';
-						}
-					}
-					$items .= '</li>';
+                                $items .= '<li class="menu-item fusion-dropdown-submenu' . $active_classes . '">';
+                                $items .= '<a href="' . esc_url( wc_get_account_endpoint_url( $endpoint ) ) . '">' . esc_html( $label ) . '</a>';
+                                $items .= '</li>';
+                            }
+                            $items .= '</ul>';
+                        }
+                    }
+                    $items .= '</li>';
 
-          $items .= '<li class="menu-item fusion-dropdown-menu menu-item-has-children fusion-custom-menu-item fusion-menu-search-box-custom-98738127' . $active_classes . '">';
-            $items .= do_shortcode( '[isp_search_box width=14 height=2.3 text_size=1 inner_text="Search for products..."]' );
-          $items .= '</li>';
-				}
-			}
-		}
-		return $items;
-	}
+                    $items .= '<li class="menu-item fusion-dropdown-menu menu-item-has-children fusion-custom-menu-item fusion-menu-search-box-custom-98738127' . $active_classes . '">';
+                    $items .= do_shortcode( '[isp_search_box width=14 height=2.3 text_size=1 inner_text="Search for products..."]' );
+                    $items .= '</li>';
+                }
+            }
+        }
+        return $items;
+    }
 }
 add_filter( 'wp_nav_menu_items', 'avada_add_login_box_to_nav', 10, 2 );
 // END OVERRIDE LOGIN BOX FUNCTION TEXT ONLY
@@ -877,118 +1022,118 @@ add_filter( 'wp_nav_menu_items', 'avada_add_login_box_to_nav', 10, 2 );
 // START OVERRIDE AVADA FUNCTION TO DISPLAY DIFFERENT MOBILE MENU ON BLOG PAGE
 
 if ( ! function_exists( 'avada_main_menu' ) ) {
-	/**
-	 * The main menu.
-	 *
-	 * @param bool $flyout_menu Whether we want the flyout menu or not.
-	 */
-	function avada_main_menu( $flyout_menu = false ) {
+    /**
+     * The main menu.
+     *
+     * @param bool $flyout_menu Whether we want the flyout menu or not.
+     */
+    function avada_main_menu( $flyout_menu = false ) {
 
-		$menu_class = 'fusion-menu';
-		if ( 'v7' === Avada()->settings->get( 'header_layout' ) ) {
-			$menu_class .= ' fusion-middle-logo-ul';
-		}
+        $menu_class = 'fusion-menu';
+        if ( 'v7' === Avada()->settings->get( 'header_layout' ) ) {
+            $menu_class .= ' fusion-middle-logo-ul';
+        }
 
-		$main_menu_args = array(
-			'theme_location' => 'main_navigation',
-			'depth'          => 5,
-			'menu_class'     => $menu_class,
-			'items_wrap'     => '<ul id="%1$s" class="%2$s">%3$s</ul>',
-			'fallback_cb'    => 'Avada_Nav_Walker::fallback',
-			'walker'         => new Avada_Nav_Walker(),
-			'container'      => false,
-			'item_spacing'   => 'discard',
-			'echo'           => false,
-		);
+        $main_menu_args = array(
+            'theme_location' => 'main_navigation',
+            'depth'          => 5,
+            'menu_class'     => $menu_class,
+            'items_wrap'     => '<ul id="%1$s" class="%2$s">%3$s</ul>',
+            'fallback_cb'    => 'Avada_Nav_Walker::fallback',
+            'walker'         => new Avada_Nav_Walker(),
+            'container'      => false,
+            'item_spacing'   => 'discard',
+            'echo'           => false,
+        );
 
-		if ( $flyout_menu ) {
-			$flyout_menu_args = array(
-				'depth'     => 1,
-				'container' => false,
-			);
+        if ( $flyout_menu ) {
+            $flyout_menu_args = array(
+                'depth'     => 1,
+                'container' => false,
+            );
 
-			$main_menu_args = wp_parse_args( $flyout_menu_args, $main_menu_args );
+            $main_menu_args = wp_parse_args( $flyout_menu_args, $main_menu_args );
 
-			$main_menu = wp_nav_menu( $main_menu_args );
+            $main_menu = wp_nav_menu( $main_menu_args );
 
-			if ( has_nav_menu( 'sticky_navigation' ) ) {
-				$sticky_menu_args = array(
-					'theme_location' => 'sticky_navigation',
-					'menu_id'        => 'menu-main-menu-1',
-					'items_wrap'     => '<ul id="%1$s" class="%2$s">%3$s</ul>',
-					'walker'         => new Avada_Nav_Walker(),
-					'item_spacing'   => 'discard',
-				);
-				$sticky_menu_args = wp_parse_args( $sticky_menu_args, $main_menu_args );
-				$main_menu       .= wp_nav_menu( $sticky_menu_args );
-			}
+            if ( has_nav_menu( 'sticky_navigation' ) ) {
+                $sticky_menu_args = array(
+                    'theme_location' => 'sticky_navigation',
+                    'menu_id'        => 'menu-main-menu-1',
+                    'items_wrap'     => '<ul id="%1$s" class="%2$s">%3$s</ul>',
+                    'walker'         => new Avada_Nav_Walker(),
+                    'item_spacing'   => 'discard',
+                );
+                $sticky_menu_args = wp_parse_args( $sticky_menu_args, $main_menu_args );
+                $main_menu       .= wp_nav_menu( $sticky_menu_args );
+            }
 
-			return $main_menu;
+            return $main_menu;
 
-		} else {
-			$additional_menu_class = '';
-			if ( function_exists( 'ubermenu_get_menu_instance_by_theme_location' ) && ubermenu_get_menu_instance_by_theme_location( 'main_navigation' ) ) {
-				$additional_menu_class = ' fusion-ubermenu';
+        } else {
+            $additional_menu_class = '';
+            if ( function_exists( 'ubermenu_get_menu_instance_by_theme_location' ) && ubermenu_get_menu_instance_by_theme_location( 'main_navigation' ) ) {
+                $additional_menu_class = ' fusion-ubermenu';
 
-				if ( ! function_exists( 'ubermenu_op' ) || 'on' !== ubermenu_op( 'disable_mobile', 'main' ) ) {
-					$additional_menu_class = ' fusion-ubermenu-mobile';
-				}
-			}
+                if ( ! function_exists( 'ubermenu_op' ) || 'on' !== ubermenu_op( 'disable_mobile', 'main' ) ) {
+                    $additional_menu_class = ' fusion-ubermenu-mobile';
+                }
+            }
 
-			if ( 'v7' === Avada()->settings->get( 'header_layout' ) && ! has_nav_menu( 'sticky_navigation' ) ) {
-				$additional_menu_class .= ' fusion-main-menu-sticky';
-			}
+            if ( 'v7' === Avada()->settings->get( 'header_layout' ) && ! has_nav_menu( 'sticky_navigation' ) ) {
+                $additional_menu_class .= ' fusion-main-menu-sticky';
+            }
 
-			echo '<nav class="fusion-main-menu' . esc_attr( $additional_menu_class ) . '" aria-label="' . esc_attr__( 'Main Menu', 'Avada' ) . '">';
-			echo wp_nav_menu( $main_menu_args );
-			echo '</nav>';
+            echo '<nav class="fusion-main-menu' . esc_attr( $additional_menu_class ) . '" aria-label="' . esc_attr__( 'Main Menu', 'Avada' ) . '">';
+            echo wp_nav_menu( $main_menu_args );
+            echo '</nav>';
 
-			if ( has_nav_menu( 'sticky_navigation' ) && 'Top' === Avada()->settings->get( 'header_position' ) && ( ! function_exists( 'ubermenu_get_menu_instance_by_theme_location' ) || ( function_exists( 'ubermenu_get_menu_instance_by_theme_location' ) && ! ubermenu_get_menu_instance_by_theme_location( 'sticky_navigation' ) ) ) ) {
+            if ( has_nav_menu( 'sticky_navigation' ) && 'Top' === Avada()->settings->get( 'header_position' ) && ( ! function_exists( 'ubermenu_get_menu_instance_by_theme_location' ) || ( function_exists( 'ubermenu_get_menu_instance_by_theme_location' ) && ! ubermenu_get_menu_instance_by_theme_location( 'sticky_navigation' ) ) ) ) {
 
-				$sticky_menu_args = array(
-					'theme_location' => 'sticky_navigation',
-					'menu_id'        => 'menu-main-menu-1',
-					'walker'         => new Avada_Nav_Walker(),
-					'item_spacing'   => 'discard',
-				);
+                $sticky_menu_args = array(
+                    'theme_location' => 'sticky_navigation',
+                    'menu_id'        => 'menu-main-menu-1',
+                    'walker'         => new Avada_Nav_Walker(),
+                    'item_spacing'   => 'discard',
+                );
 
-				$sticky_menu_args = wp_parse_args( $sticky_menu_args, $main_menu_args );
+                $sticky_menu_args = wp_parse_args( $sticky_menu_args, $main_menu_args );
 
-				echo '<nav class="fusion-main-menu fusion-sticky-menu" aria-label="' . esc_attr__( 'Main Menu Sticky', 'Avada' ) . '">';
-				echo wp_nav_menu( $sticky_menu_args );
-				echo '</nav>';
-			}
+                echo '<nav class="fusion-main-menu fusion-sticky-menu" aria-label="' . esc_attr__( 'Main Menu Sticky', 'Avada' ) . '">';
+                echo wp_nav_menu( $sticky_menu_args );
+                echo '</nav>';
+            }
 
-			// Make sure mobile menu is not loaded when we use slideout menu or ubermenu.
-			if ( ! function_exists( 'ubermenu_get_menu_instance_by_theme_location' ) || ( function_exists( 'ubermenu_get_menu_instance_by_theme_location' ) && ( ! ubermenu_get_menu_instance_by_theme_location( 'main_navigation' ) || ( ubermenu_get_menu_instance_by_theme_location( 'main_navigation' ) && function_exists( 'ubermenu_op' ) && 'on' === ubermenu_op( 'disable_mobile', 'main' ) ) ) ) ) {
-        //Nim asked to remove blog menu on mobile
-          /*if(is_blog()){ //START MASNSOOR ADDED THIS code
+            // Make sure mobile menu is not loaded when we use slideout menu or ubermenu.
+            if ( ! function_exists( 'ubermenu_get_menu_instance_by_theme_location' ) || ( function_exists( 'ubermenu_get_menu_instance_by_theme_location' ) && ( ! ubermenu_get_menu_instance_by_theme_location( 'main_navigation' ) || ( ubermenu_get_menu_instance_by_theme_location( 'main_navigation' ) && function_exists( 'ubermenu_op' ) && 'on' === ubermenu_op( 'disable_mobile', 'main' ) ) ) ) ) {
+                //Nim asked to remove blog menu on mobile
+                /*if(is_blog()){ //START MASNSOOR ADDED THIS code
+                          $mobile_menu_args = array(
+                              'menu' 			 => 'Blog Main Menu',
+                              'menu_class'      => 'fusion-mobile-menu',
+                              'depth'           => 5,
+                              'walker'          => new Avada_Nav_Walker(),
+                              'item_spacing'    => 'discard',
+                              'container_class' => 'fusion-mobile-navigation',
+                          );
+                          echo wp_nav_menu( $mobile_menu_args );
+                      } //END MASNSOOR ADDED THIS code
+                      elseif ( has_nav_menu( 'mobile_navigation' ) ) { */
+                if ( has_nav_menu( 'mobile_navigation' ) ) {
                     $mobile_menu_args = array(
-						'menu' 			 => 'Blog Main Menu',
-						'menu_class'      => 'fusion-mobile-menu',
-						'depth'           => 5,
-						'walker'          => new Avada_Nav_Walker(),
-						'item_spacing'    => 'discard',
-						'container_class' => 'fusion-mobile-navigation',
-					);
-					echo wp_nav_menu( $mobile_menu_args );
-                } //END MASNSOOR ADDED THIS code
-				elseif ( has_nav_menu( 'mobile_navigation' ) ) { */
-        if ( has_nav_menu( 'mobile_navigation' ) ) {
-					$mobile_menu_args = array(
-						'theme_location'  => 'mobile_navigation',
-						'menu_class'      => 'fusion-mobile-menu',
-						'depth'           => 5,
-						'walker'          => new Avada_Nav_Walker(),
-						'item_spacing'    => 'discard',
-						'container_class' => 'fusion-mobile-navigation',
-					);
-					echo wp_nav_menu( $mobile_menu_args );
-				}
-				avada_mobile_main_menu();
-			}
-		}
-	}
+                        'theme_location'  => 'mobile_navigation',
+                        'menu_class'      => 'fusion-mobile-menu',
+                        'depth'           => 5,
+                        'walker'          => new Avada_Nav_Walker(),
+                        'item_spacing'    => 'discard',
+                        'container_class' => 'fusion-mobile-navigation',
+                    );
+                    echo wp_nav_menu( $mobile_menu_args );
+                }
+                avada_mobile_main_menu();
+            }
+        }
+    }
 }
 // END OVERRIDE AVADA FUNCTION TO DISPLAY DIFFERENT MOBILE MENU ON BLOG PAGE
 
@@ -1064,14 +1209,14 @@ add_action( 'wp_ajax_nopriv_bodycommerce_ajax_add_to_cart_woo_single', 'bodycomm
 function bodycommerce_ajax_add_to_cart_woo_single_callback() {
     $product_id = apply_filters( 'woocommerce_add_to_cart_product_id', absint( $_POST['product_id'] ) );
     $quantity = empty( $_POST['quantity'] ) ? 1 : apply_filters( 'woocommerce_stock_amount', $_POST['quantity'] );
-error_log("Simple Product", 0);
-$passed_validation = apply_filters( 'woocommerce_add_to_cart_validation', true, $product_id, $quantity );
+    error_log("Simple Product", 0);
+    $passed_validation = apply_filters( 'woocommerce_add_to_cart_validation', true, $product_id, $quantity );
     if ( $passed_validation){
         echo 'Passed';
     }else{
         echo 'Failed';
     }
-die();
+    die();
 }
 
 
@@ -1114,7 +1259,7 @@ add_action( 'woocommerce_register_form_start', 'woocommerce_register_form_start_
 
 
 if ( function_exists( 'wc_st_add_tracking_number' ) ) {
-	wc_st_add_tracking_number( $order_id, $tracking_number, $provider, $date_shipped, $custom_url );
+    wc_st_add_tracking_number( $order_id, $tracking_number, $provider, $date_shipped, $custom_url );
 }
 
 
@@ -1159,28 +1304,28 @@ function wpb_list_pages($atts) {
     $child_query = new WP_Query( $args );
 
     $string .= '<div class="fusion-posts-container fusion-blog-layout-grid fusion-blog-layout-grid-3 isotope fusion-blog-equal-heights">';
-        while ( $child_query->have_posts() ) : $child_query->the_post();
-            $string .= '<article class="fusion-post-grid  post fusion-clearfix type-post status-publish format-standard has-post-thumbnail hentry" style="padding:20px;">';
-                $string .= '<div class="fusion-post-wrapper">';
+    while ( $child_query->have_posts() ) : $child_query->the_post();
+        $string .= '<article class="fusion-post-grid  post fusion-clearfix type-post status-publish format-standard has-post-thumbnail hentry" style="padding:20px;">';
+        $string .= '<div class="fusion-post-wrapper">';
 
-                    if(has_post_thumbnail()){
-                        $string .= '<a href="'.get_permalink().'" class="image-link">' . get_the_post_thumbnail($page->ID, 'portfolio-one') . '</a>';
-                    }else{
-                        $string .= '<a href="'.get_permalink().'" class="image-link">' . wp_get_attachment_image(21285, 'portfolio-one') . '</a>';
-                    }
+        if(has_post_thumbnail()){
+            $string .= '<a href="'.get_permalink().'" class="image-link">' . get_the_post_thumbnail($page->ID, 'portfolio-one') . '</a>';
+        }else{
+            $string .= '<a href="'.get_permalink().'" class="image-link">' . wp_get_attachment_image(21285, 'portfolio-one') . '</a>';
+        }
 
-                    $string .= '<div class="fusion-post-content-wrapper" style="background-color:#F8F8F8;">';
-                        $string .= '<div class="fusion-post-content post-content">';
-                            $string .= '<h2 class="entry-title fusion-post-title" style="   font-size: 17px; line-height: 25px; margin-bottom:10px;"><a href="'.get_permalink().'" style="color:#000;">'.get_the_title().'</a></h2>';
-                            $string .= '<div class="fusion-post-content-container" style="font-size:14px; margin-bottom: 16px;">';
-                                $string .= Avada()->blog->get_content_stripped_and_excerpted( 26, $post->post_content );
-                            $string .= '</div>';
-                            $string .= '<div class="fusion-meta-info"><a href="'.get_permalink().'" class="fusion-read-more">Read More</a></div>';
-                        $string .= '</div>';
-                    $string .= '</div>';
-                $string .= '</div>';
-            $string .= '</article>';
-        endwhile;
+        $string .= '<div class="fusion-post-content-wrapper" style="background-color:#F8F8F8;">';
+        $string .= '<div class="fusion-post-content post-content">';
+        $string .= '<h2 class="entry-title fusion-post-title" style="   font-size: 17px; line-height: 25px; margin-bottom:10px;"><a href="'.get_permalink().'" style="color:#000;">'.get_the_title().'</a></h2>';
+        $string .= '<div class="fusion-post-content-container" style="font-size:14px; margin-bottom: 16px;">';
+        $string .= Avada()->blog->get_content_stripped_and_excerpted( 26, $post->post_content );
+        $string .= '</div>';
+        $string .= '<div class="fusion-meta-info"><a href="'.get_permalink().'" class="fusion-read-more">Read More</a></div>';
+        $string .= '</div>';
+        $string .= '</div>';
+        $string .= '</div>';
+        $string .= '</article>';
+    endwhile;
     $string .= '</div>';
 
     wp_reset_postdata();
@@ -1224,11 +1369,11 @@ function avada_viewport_meta_func(){
 add_filter( 'avada_viewport_meta', 'avada_viewport_meta_func' );
 
 if ( ! function_exists( 'avada_mobile_main_menu' ) ) {
-	function avada_mobile_main_menu() {
+    function avada_mobile_main_menu() {
         $detect = new Mobile_Detect;
         if( $detect->isMobile() )
-		    get_template_part( 'templates/menu-mobile-main' );
-	}
+            get_template_part( 'templates/menu-mobile-main' );
+    }
 }
 
 
@@ -1236,33 +1381,33 @@ function faqs_schema($id, $class="") {
 
     $out1='';
     if( have_rows('faqs_schema', $id) ):
-    ob_start();
+        ob_start();
 
-    if (get_field('display_text', $id) == 'accordion') {
-        $class = "accordion";
-    }
-?>
-<!-- FAQ START -->
-<div class="faq_wrap">
-    <div class="faq_main_title"><?php the_field('faq_title', $id); ?></div>
-    <div itemscope itemtype="https://schema.org/FAQPage" class="faqs_schema<?php echo ' '.$class;?>">
-    <?php while ( have_rows('faqs_schema', $id) ) : the_row(); ?>
-      <div itemscope itemprop="mainEntity" itemtype="https://schema.org/Question"  class="qa_wrap">
-        <h4 itemprop="name" class="question"><?php the_sub_field('question', $id); ?></h4>
-        <div class="answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-          <div itemprop="text"><?php the_sub_field('answer', $id); ?></div>
+        if (get_field('display_text', $id) == 'accordion') {
+            $class = "accordion";
+        }
+        ?>
+        <!-- FAQ START -->
+        <div class="faq_wrap">
+            <div class="faq_main_title"><?php the_field('faq_title', $id); ?></div>
+            <div itemscope itemtype="https://schema.org/FAQPage" class="faqs_schema<?php echo ' '.$class;?>">
+                <?php while ( have_rows('faqs_schema', $id) ) : the_row(); ?>
+                    <div itemscope itemprop="mainEntity" itemtype="https://schema.org/Question"  class="qa_wrap">
+                        <h4 itemprop="name" class="question"><?php the_sub_field('question', $id); ?></h4>
+                        <div class="answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+                            <div itemprop="text"><?php the_sub_field('answer', $id); ?></div>
+                        </div>
+                    </div>
+                <?php endwhile; ?>
+            </div>
         </div>
-      </div>
-    <?php endwhile; ?>
-    </div>
-</div>
-<!-- FAQ END -->
-<?php
-    $out1 = ob_get_contents();
-    ob_end_clean();
+        <!-- FAQ END -->
+        <?php
+        $out1 = ob_get_contents();
+        ob_end_clean();
     endif;
 
-return $out1;
+    return $out1;
 }
 
 function WC_after_shop_loop_faqs_schema(){
@@ -1285,8 +1430,8 @@ function woo_product_tab_faqs_schema( $tabs ) {
     return $tabs;
 }
 function woo_product_tab_faqs_content() {
-  $prod_id = get_the_ID();
-  echo faqs_schema($prod_id);
+    $prod_id = get_the_ID();
+    echo faqs_schema($prod_id);
 }
 
 add_shortcode( 'display_faqs_schema', 'display_faqs_schema_func' );
@@ -1319,51 +1464,51 @@ function howtoguide_schema($id, $class="") {
     $out1='';
 
     if( have_rows('howto_schema', $id) ):
-    ob_start();
-    $i=0;
+        ob_start();
+        $i=0;
 
-    if (get_field('display_howto_text', $id) == 'accordion') {
-        $class = "accordion";
-    }
-?>
-<!-- HOW TO GUIDE START -->
-<div class="faq_wrap schema-howto" itemscope itemtype="http://schema.org/HowTo">
-    <h2 class="faq_main_title schema-howto-name" itemprop="name"><?php the_field('howto_title', $id); ?></h2>
-    <?php if(get_field('total_time', $id)): ?>
-        <div><strong>Total time required:</strong> <time itemprop="totaltime"><?php echo get_field('total_time', $id); ?></time></div>
-    <?php endif; ?>
-    <?php if(get_field('howtoguide_description', $id)): ?>
-        <div itemprop="description"><?php echo get_field('howtoguide_description', $id); ?></div>
-    <?php endif; ?>
-    <div class="faqs_schema<?php echo ' '.$class;?>">
-    <?php while ( have_rows('howto_schema', $id) ) : the_row(); ?>
-    <?php $i++; ?>
-      <div id="step-<?php echo $i; ?>" itemprop="step" itemscope itemtype="http://schema.org/HowToStep" class="qa_wrap">
-        <h3 itemprop="name" class="question"><?php the_sub_field('question', $id); ?></h3>
-        <div class="answer">
-        <div itemscope itemprop="text">
-          <div><?php the_sub_field('answer', $id); ?></div>
-        </div>
-        <?php if(get_sub_field('step_image', $id)): ?>
-            <div itemscope itemprop="image"><img src="<?php echo get_sub_field('step_image', $id); ?>" /></div>
-        <?php endif; ?>
-        </div>
-        <?php
-            global $wp;
-            $current_url = home_url( add_query_arg( array(), $wp->request ) );
+        if (get_field('display_howto_text', $id) == 'accordion') {
+            $class = "accordion";
+        }
         ?>
-        <meta itemprop="url" content="<?php echo $current_url.'/#step-'.$i; ?>">
-      </div>
-    <?php endwhile; ?>
-    </div>
-</div>
-<!-- HOW TO GUIDE END -->
-<?php
-    $out1 = ob_get_contents();
-    ob_end_clean();
+        <!-- HOW TO GUIDE START -->
+        <div class="faq_wrap schema-howto" itemscope itemtype="http://schema.org/HowTo">
+            <h2 class="faq_main_title schema-howto-name" itemprop="name"><?php the_field('howto_title', $id); ?></h2>
+            <?php if(get_field('total_time', $id)): ?>
+                <div><strong>Total time required:</strong> <time itemprop="totaltime"><?php echo get_field('total_time', $id); ?></time></div>
+            <?php endif; ?>
+            <?php if(get_field('howtoguide_description', $id)): ?>
+                <div itemprop="description"><?php echo get_field('howtoguide_description', $id); ?></div>
+            <?php endif; ?>
+            <div class="faqs_schema<?php echo ' '.$class;?>">
+                <?php while ( have_rows('howto_schema', $id) ) : the_row(); ?>
+                    <?php $i++; ?>
+                    <div id="step-<?php echo $i; ?>" itemprop="step" itemscope itemtype="http://schema.org/HowToStep" class="qa_wrap">
+                        <h3 itemprop="name" class="question"><?php the_sub_field('question', $id); ?></h3>
+                        <div class="answer">
+                            <div itemscope itemprop="text">
+                                <div><?php the_sub_field('answer', $id); ?></div>
+                            </div>
+                            <?php if(get_sub_field('step_image', $id)): ?>
+                                <div itemscope itemprop="image"><img src="<?php echo get_sub_field('step_image', $id); ?>" /></div>
+                            <?php endif; ?>
+                        </div>
+                        <?php
+                        global $wp;
+                        $current_url = home_url( add_query_arg( array(), $wp->request ) );
+                        ?>
+                        <meta itemprop="url" content="<?php echo $current_url.'/#step-'.$i; ?>">
+                    </div>
+                <?php endwhile; ?>
+            </div>
+        </div>
+        <!-- HOW TO GUIDE END -->
+        <?php
+        $out1 = ob_get_contents();
+        ob_end_clean();
     endif;
 
-return $out1;
+    return $out1;
 }
 
 add_shortcode( 'display_howtoguide_schema', 'display_howtoguide_schema_func' );
@@ -1397,17 +1542,17 @@ remove_action( 'woocommerce_variable_add_to_cart', 'woocommerce_variable_add_to_
 // define the woocommerce_variable_add_to_cart callback
 function action_woocommerce_variable_add_to_cart( $woocommerce_variable_add_to_cart ) {
     global $product;
-        // Enqueue variation scripts
-        wp_enqueue_script( 'wc-add-to-cart-variation' );
-        // Get Available variations?
-        $get_variations = sizeof( $product->get_children() ) <= apply_filters( 'woocommerce_ajax_variation_threshold', 30, $product );
-        // Load the template
-        wc_get_template( 'single-product/add-to-cart/variable.php', array(
-            'available_variations' => $get_variations ? $product->get_available_variations() : false,
-            'attributes'           => $product->get_variation_attributes(),
-            'selected_attributes'  => $product->get_default_attributes(),
-            'selection_ux'         => apply_filters( 'woocommerce_variation_attributes_selection_ux', '<strong>non-locking</strong>', $product )
-        ) );
+    // Enqueue variation scripts
+    wp_enqueue_script( 'wc-add-to-cart-variation' );
+    // Get Available variations?
+    $get_variations = sizeof( $product->get_children() ) <= apply_filters( 'woocommerce_ajax_variation_threshold', 30, $product );
+    // Load the template
+    wc_get_template( 'single-product/add-to-cart/variable.php', array(
+        'available_variations' => $get_variations ? $product->get_available_variations() : false,
+        'attributes'           => $product->get_variation_attributes(),
+        'selected_attributes'  => $product->get_default_attributes(),
+        'selection_ux'         => apply_filters( 'woocommerce_variation_attributes_selection_ux', '<strong>non-locking</strong>', $product )
+    ) );
 };
 
 // add the action
@@ -1424,174 +1569,174 @@ add_action( 'wp_print_scripts', 'wc_deregister_javascript', 100 );
 /* END - Woocommerce unlocking combination*/
 
 function display_product_brands_func() {
-  $output = '';
-  $brands_sort = array();
-  $brands = array();
+    $output = '';
+    $brands_sort = array();
+    $brands = array();
 
-  $brands_raw = get_terms('product_brand');
+    $brands_raw = get_terms('product_brand');
 
-  foreach ($brands_raw as $key => $brand) {
-    $brands[$brand->slug] = $brand->name;
-  }
-  $brands_sort = $brands;
-  sort($brands_sort, SORT_STRING | SORT_FLAG_CASE);
+    foreach ($brands_raw as $key => $brand) {
+        $brands[$brand->slug] = $brand->name;
+    }
+    $brands_sort = $brands;
+    sort($brands_sort, SORT_STRING | SORT_FLAG_CASE);
 
-  $output .= '<div class="fusion-builder-row fusion-row brands_wrap">';
-  $output .= '<h3>View All Brands</h3>';
-  foreach($brands_sort as $key => $val) {
-  $char = $val[0]; //first char
-  if (is_numeric($char)){
-    $char = 'Numeric';
-  }
+    $output .= '<div class="fusion-builder-row fusion-row brands_wrap">';
+    $output .= '<h3>View All Brands</h3>';
+    foreach($brands_sort as $key => $val) {
+        $char = $val[0]; //first char
+        if (is_numeric($char)){
+            $char = 'Numeric';
+        }
 
-  if ($char !== $lastChar) {
+        if ($char !== $lastChar) {
 
-    if ($lastChar !== ''){
-      if($key!=0)
-        $output .= '</div></div>';
+            if ($lastChar !== ''){
+                if($key!=0)
+                    $output .= '</div></div>';
 
-      $output .= '<div class="fusion-layout-column fusion_builder_column fusion_builder_column_1_3 fusion-one-third 1_3"><div class="layout_inner">';
+                $output .= '<div class="fusion-layout-column fusion_builder_column fusion_builder_column_1_3 fusion-one-third 1_3"><div class="layout_inner">';
+            }
+
+            $output .= '<h4>'.strtoupper($char).'</h4>'; //print A / B / C etc
+            $lastChar = $char;
+        }
+
+        $slug = array_search($val,$brands,true);
+        $output .= '<div class="links"><a href="'.get_term_link($slug, 'product_brand').'">'.$val.'</a></div>';
+
     }
 
-    $output .= '<h4>'.strtoupper($char).'</h4>'; //print A / B / C etc
-    $lastChar = $char;
-  }
+    $output .= '</div>';
 
-   $slug = array_search($val,$brands,true);
-   $output .= '<div class="links"><a href="'.get_term_link($slug, 'product_brand').'">'.$val.'</a></div>';
-
-  }
-
-  $output .= '</div>';
-
-	return $output;
+    return $output;
 }
 add_shortcode( 'display_product_brands', 'display_product_brands_func' );
 
 function display_product_categories_func($atts = []){
-  $param = shortcode_atts( array(
- 'child_of' => false,
- 'include' => 'all', //empty string(''), false, 0 don't work, and return empty array
- 'exclude' => 'all', //empty string(''), false, 0 don't work, and return empty array
- ), $atts );
+    $param = shortcode_atts( array(
+        'child_of' => false,
+        'include' => 'all', //empty string(''), false, 0 don't work, and return empty array
+        'exclude' => 'all', //empty string(''), false, 0 don't work, and return empty array
+    ), $atts );
 
- $categories = array();
+    $categories = array();
 
- if($param['child_of']){
-  $iTerm = get_term_by( 'id', $param['child_of'], product_cat);
-  $name = $iTerm->name;
-  }
-  else{
-    $name='MISC';
-  }
+    if($param['child_of']){
+        $iTerm = get_term_by( 'id', $param['child_of'], product_cat);
+        $name = $iTerm->name;
+    }
+    else{
+        $name='MISC';
+    }
 
-  $exclude = $param['exclude'];
-  $misc = false;
-  if($param['exclude'] != 'all'){
-    $misc = true;
-    $exclude = explode (",", $param['exclude']);
-    $categories = get_terms( array(
-      'taxonomy' => 'product_cat',
-      'parent' => 0,
-      'exclude' => $exclude,
-    ));
-  }else{
-    $categories = get_terms( array(
-      'taxonomy' => 'product_cat',
-      'child_of' => $param['child_of'],
-    ));
-  }
+    $exclude = $param['exclude'];
+    $misc = false;
+    if($param['exclude'] != 'all'){
+        $misc = true;
+        $exclude = explode (",", $param['exclude']);
+        $categories = get_terms( array(
+            'taxonomy' => 'product_cat',
+            'parent' => 0,
+            'exclude' => $exclude,
+        ));
+    }else{
+        $categories = get_terms( array(
+            'taxonomy' => 'product_cat',
+            'child_of' => $param['child_of'],
+        ));
+    }
 
-  $output .= '<div class="fusion-builder-row fusion-row brands_wrap category_wrap">';
+    $output .= '<div class="fusion-builder-row fusion-row brands_wrap category_wrap">';
     $output .= '<h3>'.$name.'</h3>';
     $class = "fusion-layout-column fusion_builder_column fusion_builder_column_1_3 fusion-one-third 1_3";
     $output .= '<div class="'.$class.'">';
     $i=1;
     foreach ($categories as $key => $cat) {
-      $output .= '<div class="links"><a href="'.get_term_link($cat->slug, 'product_cat').'">'.$cat->name.'</a></div>';
-      //subcategory
-      if($misc == true){
-        $sub_categories = get_terms( array(
-          'taxonomy' => 'product_cat',
-          'child_of' => $cat->term_id,
-        ));
-        foreach ($sub_categories as $key => $subcat) {
-          $output .= '<div class="links sublinks"><a href="'.get_term_link($subcat->slug, 'product_cat').'">'.$subcat->name.'</a></div>';
-          if($i%20==0){
-            $output .= '</div><div class="'.$class.'">';
-          }
-          $i++;
-        }
-      }//end
+        $output .= '<div class="links"><a href="'.get_term_link($cat->slug, 'product_cat').'">'.$cat->name.'</a></div>';
+        //subcategory
+        if($misc == true){
+            $sub_categories = get_terms( array(
+                'taxonomy' => 'product_cat',
+                'child_of' => $cat->term_id,
+            ));
+            foreach ($sub_categories as $key => $subcat) {
+                $output .= '<div class="links sublinks"><a href="'.get_term_link($subcat->slug, 'product_cat').'">'.$subcat->name.'</a></div>';
+                if($i%20==0){
+                    $output .= '</div><div class="'.$class.'">';
+                }
+                $i++;
+            }
+        }//end
 
-      if($i%20==0){
-        $output .= '</div><div class="'.$class.'">';
-      }
-      $i++;
+        if($i%20==0){
+            $output .= '</div><div class="'.$class.'">';
+        }
+        $i++;
 
     }
     $output .= '</div>';
-  $output .= '</div>';
+    $output .= '</div>';
 
-  return $output;
+    return $output;
 }
 add_shortcode( 'display_product_categories', 'display_product_categories_func' );
 
 function display_product_attributes_func($atts = []){
-  $param = shortcode_atts( array(
-   'attribute' => '',
-   'title' => '',
-  ), $atts );
- $attributes = get_terms( array(
-   'taxonomy' => $param['attribute'],
- ));
+    $param = shortcode_atts( array(
+        'attribute' => '',
+        'title' => '',
+    ), $atts );
+    $attributes = get_terms( array(
+        'taxonomy' => $param['attribute'],
+    ));
 
- $link = $param['attribute'];
- if(strstr($link, 'pa_')){
-    $link = str_replace('pa_','',$link);
- }
- $output .= '<div class="fusion-builder-row fusion-row brands_wrap category_wrap">';
- $output .= '<h3><a href="/'.$link.'">'.$param['title'].'</a></h3>';
- $class = "fusion-layout-column fusion_builder_column fusion_builder_column_1_3 fusion-one-third 1_3";
- $output .= '<div class="'.$class.'">';
- $i=1;
- foreach ($attributes as $key => $attribute) {
-   $output .= '<div class="links"><a href="'.get_term_link($attribute->slug, $param['attribute']).'">'.$attribute->name.'</a></div>';
-   if($i%10==0){
-     $output .= '</div><div class="'.$class.'">';
-   }
-   $i++;
- }
- $output .= '</div>';
- $output .= '</div>';
+    $link = $param['attribute'];
+    if(strstr($link, 'pa_')){
+        $link = str_replace('pa_','',$link);
+    }
+    $output .= '<div class="fusion-builder-row fusion-row brands_wrap category_wrap">';
+    $output .= '<h3><a href="/'.$link.'">'.$param['title'].'</a></h3>';
+    $class = "fusion-layout-column fusion_builder_column fusion_builder_column_1_3 fusion-one-third 1_3";
+    $output .= '<div class="'.$class.'">';
+    $i=1;
+    foreach ($attributes as $key => $attribute) {
+        $output .= '<div class="links"><a href="'.get_term_link($attribute->slug, $param['attribute']).'">'.$attribute->name.'</a></div>';
+        if($i%10==0){
+            $output .= '</div><div class="'.$class.'">';
+        }
+        $i++;
+    }
+    $output .= '</div>';
+    $output .= '</div>';
 
- return $output;
+    return $output;
 }
 add_shortcode( 'display_product_attributes', 'display_product_attributes_func' );
 
 function display_product_all_attributes_func($atts = []){
 
 
-  $param = shortcode_atts( array(
-   'exclude' => '',
-  ), $atts );
+    $param = shortcode_atts( array(
+        'exclude' => '',
+    ), $atts );
 
-   $attr_tax = wc_get_attribute_taxonomies();
+    $attr_tax = wc_get_attribute_taxonomies();
 
 
-   if($param['exclude'] !=''){
-     $exclude_str = $param['exclude'];
-   }
-  $output .='<div class="fusion-text">';
-  foreach( $attr_tax as $tax ) {
-
-    if (strpos($exclude_str, $tax->attribute_name) == false) {
-      $output .= do_shortcode('[display_product_attributes attribute="pa_'.$tax->attribute_name.'" title="'.$tax->attribute_label.'"]');
+    if($param['exclude'] !=''){
+        $exclude_str = $param['exclude'];
     }
-  }
-  $output .='</div>';
+    $output .='<div class="fusion-text">';
+    foreach( $attr_tax as $tax ) {
 
-  return $output;
+        if (strpos($exclude_str, $tax->attribute_name) == false) {
+            $output .= do_shortcode('[display_product_attributes attribute="pa_'.$tax->attribute_name.'" title="'.$tax->attribute_label.'"]');
+        }
+    }
+    $output .='</div>';
+
+    return $output;
 }
 add_shortcode( 'display_product_all_attributes', 'display_product_all_attributes_func' );
 
@@ -1641,12 +1786,12 @@ function Update_title_bar($title){
 */
 
 function SGP_default_catalog_orderby() {
-  if ( is_tax( 'product_brand' ) ) {
-    return 'date';
-  }else{
-    return 'popularity';
-  } // end if
- }
+    if ( is_tax( 'product_brand' ) ) {
+        return 'date';
+    }else{
+        return 'popularity';
+    } // end if
+}
 
 add_filter( 'woocommerce_default_catalog_orderby', 'SGP_default_catalog_orderby' );
 
@@ -1752,26 +1897,26 @@ function column_content_with_custom_text( $column )
 
 
 add_action( 'woocommerce_admin_order_data_after_shipping_address', 'aging_in_admin' );
-    function aging_in_admin(){
+function aging_in_admin(){
 
-        global $woocommerce, $post;
+    global $woocommerce, $post;
 
-        echo '<div style="margin-bottom: 15px;"> <h3> Order Age </h3></div>';
+    echo '<div style="margin-bottom: 15px;"> <h3> Order Age </h3></div>';
 
-        $order = new WC_Order($post->ID);
-        $curr_time = $order->get_date_paid();
-        if($curr_time === NULL) {
+    $order = new WC_Order($post->ID);
+    $curr_time = $order->get_date_paid();
+    if($curr_time === NULL) {
 
-            // echo '<div class="order-status status-failed tips"> <span> Unpaid </span></div>';
-            $curr_time = $order->get_date_created();
-            $time_ago = strtotime($curr_time);
-            echo time_Ago($time_ago);
-        }
-        else {
+        // echo '<div class="order-status status-failed tips"> <span> Unpaid </span></div>';
+        $curr_time = $order->get_date_created();
+        $time_ago = strtotime($curr_time);
+        echo time_Ago($time_ago);
+    }
+    else {
 
-            $time_ago = strtotime($curr_time);
-            echo time_Ago($time_ago);
-        }
+        $time_ago = strtotime($curr_time);
+        echo time_Ago($time_ago);
+    }
 }
 
 
@@ -1783,51 +1928,51 @@ function warranty_request_find_order_shortcode() {
     global $current_user, $wpdb, $woocommerce;
 
     if( ! is_user_logged_in() ):
-    ob_start(); ?>
+        ob_start(); ?>
 
         <div class="return_login_form_content">
             <div class="return_login_form_wrapper">
-            <h2 class="title">Return Center</h2>
+                <h2 class="title">Return Center</h2>
                 <p class="info">We accept returns of undamaged items <br/>within 30 days of purchase.<br/><a href="//marveloptics.com/returns/" style="font-size:14px; color:#427ed1;" target="_blank">Click here for Return Policy</a></p>
                 <p class="return_center_error"></p>
-               <form id="return_login_form" name="return_form"  class="return_form"action="" method="post">
-                   <fieldset>
-                       <p>
-                           <label for="return_email">Email</label>
-                           <input name="return_email" id="return_email" class="required" type="email"/>
-                       </p>
-                       <p>
-                           <label for="return_order_number">Order</label>
-                           <input name="return_order_number" id="return_order_number" class="required" type="text"/>
-                       </p>
-                       <p class="insert_fields" style="display:none;"></p>
-                       <p class="submit_btn">
-                           <input id="return_find_order" type="submit" value="Find your order"/>
-                           <input id="return_order_login" type="submit" style="display:none;" value="Login"/>
-                           <input id="return_order_registration" type="submit" style="display:none;" value="Register"/>
-                       </p>
-                   </fieldset>
-               </form>
+                <form id="return_login_form" name="return_form"  class="return_form"action="" method="post">
+                    <fieldset>
+                        <p>
+                            <label for="return_email">Email</label>
+                            <input name="return_email" id="return_email" class="required" type="email"/>
+                        </p>
+                        <p>
+                            <label for="return_order_number">Order</label>
+                            <input name="return_order_number" id="return_order_number" class="required" type="text"/>
+                        </p>
+                        <p class="insert_fields" style="display:none;"></p>
+                        <p class="submit_btn">
+                            <input id="return_find_order" type="submit" value="Find your order"/>
+                            <input id="return_order_login" type="submit" style="display:none;" value="Login"/>
+                            <input id="return_order_registration" type="submit" style="display:none;" value="Register"/>
+                        </p>
+                    </fieldset>
+                </form>
             </div>
         </div>
-       <!-- START FAKE TIPTIP code added by developer to remove console error in list.js file on line 316 -->
-       <script>(function($){$.fn.tipTip = function(options) {	}})(jQuery);</script>
-       <!-- END FAKE TIPTIP code added by developer to remove console error in list.js file on line 316 -->
-   <?php
-   return ob_get_clean();
-   else:
-    if (!isset($_REQUEST['order']) ) {
-    ?>
-    <div style="display:block; clear:both; overflow: auto;">
-    <form method="get" action="/return-center/">
-        <label>Order number</label>
-        <input type="text" name="order" value="">
-        <input class="warranty-form-submit-button" type="submit" value="Find"/>
-    </form>
-    </div>
-    <?php
-    }
-   endif;
+        <!-- START FAKE TIPTIP code added by developer to remove console error in list.js file on line 316 -->
+        <script>(function($){$.fn.tipTip = function(options) {	}})(jQuery);</script>
+        <!-- END FAKE TIPTIP code added by developer to remove console error in list.js file on line 316 -->
+        <?php
+        return ob_get_clean();
+    else:
+        if (!isset($_REQUEST['order']) ) {
+            ?>
+            <div style="display:block; clear:both; overflow: auto;">
+                <form method="get" action="/return-center/">
+                    <label>Order number</label>
+                    <input type="text" name="order" value="">
+                    <input class="warranty-form-submit-button" type="submit" value="Find"/>
+                </form>
+            </div>
+            <?php
+        }
+    endif;
 }
 
 add_action("wp_ajax_return_find_order_ajx", "return_find_order_func");
@@ -1835,23 +1980,23 @@ add_action("wp_ajax_nopriv_return_find_order_ajx", "return_find_order_func");
 
 function return_find_order_func() {
 
-   $email = $_POST['email'];
-   $order_id = $_POST['order'];
-   $order = wc_get_order( $order_id );
-   if ( $order ) {
-       if($order->get_billing_email() == $email){
-           $user = get_user_by( 'email', $email );
-           if($user){
-               echo 'order_and_user_found';
-           }else{
-               echo 'order_found_user_not_found';
-           }
-       }else{
-           echo 'order_email_not_found';
-       }
-   }else{
-       echo 'order_number_not_found';
-   }
+    $email = $_POST['email'];
+    $order_id = $_POST['order'];
+    $order = wc_get_order( $order_id );
+    if ( $order ) {
+        if($order->get_billing_email() == $email){
+            $user = get_user_by( 'email', $email );
+            if($user){
+                echo 'order_and_user_found';
+            }else{
+                echo 'order_found_user_not_found';
+            }
+        }else{
+            echo 'order_email_not_found';
+        }
+    }else{
+        echo 'order_number_not_found';
+    }
 
     die();
 }
@@ -1860,10 +2005,10 @@ add_action("wp_ajax_return_order_login_ajx", "return_order_login_func");
 add_action("wp_ajax_nopriv_return_order_login_ajx", "return_order_login_func");
 
 function return_order_login_func() {
-   $email = $_POST['email'];
-   $password = $_POST['password'];
+    $email = $_POST['email'];
+    $password = $_POST['password'];
 
-   //echo 'Email='.$email.' Pass='.$password;
+    //echo 'Email='.$email.' Pass='.$password;
 
     //$user = wp_login( $email, $password);
     $creds = array();
@@ -1874,46 +2019,46 @@ function return_order_login_func() {
     if ( is_wp_error($user) ) {
         echo $user->get_error_message();
     }else{
-       echo 'logged_in_redirect';
+        echo 'logged_in_redirect';
     }
 
-   die();
+    die();
 }
 
 add_action("wp_ajax_return_order_registration_ajx", "return_order_registration_func");
 add_action("wp_ajax_nopriv_return_order_registration_ajx", "return_order_registration_func");
 
 function return_order_registration_func() {
-   $email = $_POST['email'];
-   $password = $_POST['password'];
-   $order_id = $_POST['order'];
-   $repassword = $_POST['repassword'];
+    $email = $_POST['email'];
+    $password = $_POST['password'];
+    $order_id = $_POST['order'];
+    $repassword = $_POST['repassword'];
 
-   //echo 'Email='.$email.' Pass='.$password;
-   if($password == $repassword){
-       $create_user = wp_create_user($email, $password, $email);
-       if ( is_wp_error($create_user) ) {
-               echo $create_user->get_error_message();
-       }else{
-           $user_id = $create_user;
-           update_post_meta( $order_id, '_customer_user', $user_id );
+    //echo 'Email='.$email.' Pass='.$password;
+    if($password == $repassword){
+        $create_user = wp_create_user($email, $password, $email);
+        if ( is_wp_error($create_user) ) {
+            echo $create_user->get_error_message();
+        }else{
+            $user_id = $create_user;
+            update_post_meta( $order_id, '_customer_user', $user_id );
 
-           $user = wp_login( $email, $password);
-           $creds = array();
-         $creds['user_login'] = $email;
-         $creds['user_password'] = $password;
-         $user = wp_signon( $creds );
-           if ( is_wp_error($user) ) {
-             echo $user->get_error_message();
-         }else{
-               echo 'logged_in_redirect';
-           }
-       }
-   }else{
-       echo 'password_mismatched';
-   }
+            $user = wp_login( $email, $password);
+            $creds = array();
+            $creds['user_login'] = $email;
+            $creds['user_password'] = $password;
+            $user = wp_signon( $creds );
+            if ( is_wp_error($user) ) {
+                echo $user->get_error_message();
+            }else{
+                echo 'logged_in_redirect';
+            }
+        }
+    }else{
+        echo 'password_mismatched';
+    }
 
-   die();
+    die();
 }
 add_filter( 'body_class', 'w179_remove_body_classes', 100, 2 );
 function w179_remove_body_classes( $wp_classes ) {
@@ -1963,18 +2108,18 @@ function return_request_type_post_meta( $meta_id, $post_id, $meta_key, $meta_val
 }
 
 function warranty_add_custom_statuses() {
-	if (! function_exists('warranty_get_statuses')) return;
+    if (! function_exists('warranty_get_statuses')) return;
 
-	// Statuses to add
-	$statuses = array('Awaiting Shipment', 'Approved', 'Refund Granted', 'Remake Granted', 'Exchanged Granted');
+    // Statuses to add
+    $statuses = array('Awaiting Shipment', 'Approved', 'Refund Granted', 'Remake Granted', 'Exchanged Granted');
 
-	foreach ( $statuses as $status ) {
-  	$term = get_term_by( 'name', $status, 'shop_warranty_status' );
+    foreach ( $statuses as $status ) {
+        $term = get_term_by( 'name', $status, 'shop_warranty_status' );
 
-	  if (! $term ) {
-	    wp_insert_term( $status, 'shop_warranty_status' );
-	  }
-	}
+        if (! $term ) {
+            wp_insert_term( $status, 'shop_warranty_status' );
+        }
+    }
 
 }
 
@@ -1992,15 +2137,15 @@ add_action( 'wc_warranty_created', 'wc_warranty_created_func', 10 );
 function action_woocommerce_admin_order_data_after_order_details( $order ) { ?>
     <?php $rma_id = get_post_meta( $order->get_id(), '_rma_id', true ); ?>
     <?php if(!empty($rma_id)){?>
-    <div class="order_data_column" style="background-color:#d7cad2; padding:10px; margin-top:10px;">
-      <?php
-          $rma_code = get_post_meta( $rma_id, '_code', true );
-          $rma_link = '/wp-admin/admin.php?page=warranties&s='.$rma_code;
-          echo '<p style="color:#000;"><strong>' . __( 'RMA code' ) . ': </strong><a href="'.$rma_link.'" target="_blank">' . $rma_code . '</a></p>';
-      ?>
-    </div>
+        <div class="order_data_column" style="background-color:#d7cad2; padding:10px; margin-top:10px;">
+            <?php
+            $rma_code = get_post_meta( $rma_id, '_code', true );
+            $rma_link = '/wp-admin/admin.php?page=warranties&s='.$rma_code;
+            echo '<p style="color:#000;"><strong>' . __( 'RMA code' ) . ': </strong><a href="'.$rma_link.'" target="_blank">' . $rma_code . '</a></p>';
+            ?>
+        </div>
     <?php }?>
-<?php
+    <?php
 };
 
 // add the action
@@ -2046,7 +2191,7 @@ function return_admin_enqueue_script() {
 add_action('admin_head', 'my_custom_fonts');
 
 function my_custom_fonts() {
-  echo '<style>
+    echo '<style>
     .toplevel_page_warranties .status select option[value="processing"],.toplevel_page_warranties .status select option[value="completed"], .toplevel_page_warranties .status select option[value="reviewing"], .toplevel_page_warranties .status select option[value="refund-issued"]{
         display:none;
     }
@@ -2058,19 +2203,6 @@ function my_custom_fonts() {
   </style>';
 }
 //END return plugin admin panel
-
-
-/*START - Mansoor - Klaviyo custom metric trigger status of order changed*/
-include_once( dirname(__FILE__) . '/Klaviyo/Klaviyo.php' );
-include_once( dirname(__FILE__) . '/Klaviyo/KlaviyoAPI.php' );
-include_once( dirname(__FILE__) . '/Klaviyo/PublicAPI.php' );
-include_once( dirname(__FILE__) . '/Klaviyo/Model/BaseModel.php' );
-include_once( dirname(__FILE__) . '/Klaviyo/Model/EventModel.php' );
-include_once( dirname(__FILE__) . '/Klaviyo/Model/ProfileModel.php' );
-include_once( dirname(__FILE__) . '/Klaviyo/Exception/KlaviyoException.php' );
-
-use Klaviyo\Klaviyo as Klaviyo;
-use Klaviyo\Model\EventModel as KlaviyoEvent;
 
 function wc_order_status_changed_func( $id, $previous_status, $next_status ){
 
@@ -2085,65 +2217,133 @@ function wc_order_status_changed_func( $id, $previous_status, $next_status ){
     $x=0;
 
     foreach ( $order->get_items() as $item_id => $item ) {
-      $order_items_array[$x]=array(
-         'product_id' => (int) $item->get_product_id(),
-         'variation_id' => (int) $item->get_variation_id(),
-         'name' => (string) addslashes($item->get_name()),
-         'quantity' => (int) $item->get_quantity(),
-       );
-       $x++;
+        $order_items_array[$x]=array(
+            'product_id' => (int) $item->get_product_id(),
+            'variation_id' => (int) $item->get_variation_id(),
+            'name' => (string) addslashes($item->get_name()),
+            'quantity' => (int) $item->get_quantity(),
+        );
+        $x++;
     }
 
     //RMA details
     $get_rma = get_post_meta( $id, '_rma_id', true );
     if(!empty($get_rma)){
-      $rma_code = get_post_meta( $get_rma, '_code', true );
-      $rma_id = $rma_code;
-      $rma_products = warranty_get_request_items($rma_id);
-      $x=0;
-      foreach ( $rma_products as $product ) {
-        if ( empty( $product['product_id'] ) && empty( $item['product_name'] ) ) {
-			    continue;
-		    }
-        if ( $product['product_id'] != 0 ) {
-          $rma_order_items[$x] = array(
-          'product_id'  => $product['product_id'],
-          'name'       => warranty_get_product_title( $product['product_id'] ),
-          'quantity'    => $product['quantity'],
-        );
-        $x++;
-        }
+        $rma_code = get_post_meta( $get_rma, '_code', true );
+        $rma_id = $rma_code;
+        $rma_products = warranty_get_request_items($rma_id);
+        $x=0;
+        foreach ( $rma_products as $product ) {
+            if ( empty( $product['product_id'] ) && empty( $item['product_name'] ) ) {
+                continue;
+            }
+            if ( $product['product_id'] != 0 ) {
+                $rma_order_items[$x] = array(
+                    'product_id'  => $product['product_id'],
+                    'name'       => warranty_get_product_title( $product['product_id'] ),
+                    'quantity'    => $product['quantity'],
+                );
+                $x++;
+            }
 
-      }
+        }
     }else{
-      $rma_id = 'NA';
-      $rma_order_items = 'NA';
+        $rma_id = 'NA';
+        $rma_order_items = 'NA';
     }
 
 
-    $client = new Klaviyo('pk_d253070c08274c1b4beff60b0f7eb648b3', 'KMjqE5');
-    $event = new KlaviyoEvent(
-        array(
-            'event' => 'Order Status Changed',
-            'customer_properties' => array(
-                '$email'      =>  $email_identify,
-                '$first_name' =>  $first_name,
-                '$last_name'  =>  $last_name
-            ),
-            'properties' => array(
-                'order_id'        =>  $id,
-                'previous_status' =>  $previous_status,
-                'next_status'     =>  $next_status,
-                'order_total'     =>  $order_total,
-                'order_address'   =>  $order_address,
-                'order_items'     =>  $order_items_array,
-                'rma_id'          =>  $rma_id,
-                'rma_order_items'   =>  $rma_order_items
+    if(OLD_KLAVIYO){
+        $client = new Klaviyo('pk_d253070c08274c1b4beff60b0f7eb648b3', 'KMjqE5');
+        $event = new KlaviyoEvent(
+            array(
+                'event' => 'Order Status Changed',
+                'customer_properties' => array(
+                    '$email'      =>  $email_identify,
+                    '$first_name' =>  $first_name,
+                    '$last_name'  =>  $last_name
+                ),
+                'properties' => array(
+                    'order_id'        =>  $id,
+                    'previous_status' =>  $previous_status,
+                    'next_status'     =>  $next_status,
+                    'order_total'     =>  $order_total,
+                    'order_address'   =>  $order_address,
+                    'order_items'     =>  $order_items_array,
+                    'rma_id'          =>  $rma_id,
+                    'rma_order_items'   =>  $rma_order_items
 
+                )
             )
-        )
-    );
-    $client->PublicAPI->track( $event );
+        );
+        $client->PublicAPI->track( $event );
+    }else{
+        $curl = curl_init();
+        curl_setopt_array($curl, [
+            CURLOPT_URL => "https://a.klaviyo.com/api/events/",
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => "",
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 30,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => "POST",
+            CURLOPT_POSTFIELDS => json_encode([
+                'data' => [
+                    'type' => 'event',
+                    'attributes' => [
+                        'properties' => [
+                            'order_id' => $id,
+                            'previous_status' => $previous_status,
+                            'next_status' => $next_status,
+                            'order_total' => $order_total,
+                            'order_address' => $order_address,
+                            'order_items' => $order_items_array,
+                            'rma_id'          =>  $rma_id,
+                            'rma_order_items' => $rma_order_items
+                        ],
+                        'metric' => [
+                            'data' => [
+                                'type' => 'metric',
+                                'attributes' => [
+                                    'name' => 'Order Status Changed'
+                                ]
+                            ]
+                        ],
+                        'profile' => [
+                            'data' => [
+                                'type' => 'profile',
+                                'attributes' => [
+                                    'properties' => [
+                                        '$email' => $email_identify,
+                                        '$first_name' => $first_name,
+                                        '$last_name' => $last_name
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]),
+            CURLOPT_HTTPHEADER => [
+                "Authorization: Klaviyo-API-Key pk_d253070c08274c1b4beff60b0f7eb648b3",
+                "accept: application/json",
+                "content-type: application/json",
+                "revision: 2024-02-15"
+            ],
+        ]);
+
+        $response = curl_exec($curl);
+        $err = curl_error($curl);
+
+        curl_close($curl);
+
+        if ($err) {
+            //echo "cURL Error #:" . $err;
+        } else {
+            //echo $response;
+        }
+    }
+
 
 }
 add_action( 'woocommerce_order_status_changed','wc_order_status_changed_func', 10, 3);
@@ -2158,20 +2358,80 @@ function action_password_reset( $user_login, $reset_key  ) {
         $recipient  = $user_email;
     }
     if($user_id &&  $reset_key){
-        $client = new Klaviyo('pk_d253070c08274c1b4beff60b0f7eb648b3', 'KMjqE5');
-        $event = new KlaviyoEvent(
-            array(
-                'event' => 'Reset password',
-                'customer_properties' => array(
-                    '$email'      =>  $recipient,
-                ),
-                'properties' => array(
-                    'key'  =>  urldecode($reset_key),
-                    'id'   =>  urldecode($user_id),
+        if(OLD_KLAVIYO){
+            $client = new Klaviyo('pk_d253070c08274c1b4beff60b0f7eb648b3', 'KMjqE5');
+            $event = new KlaviyoEvent(
+                array(
+                    'event' => 'Reset password',
+                    'customer_properties' => array(
+                        '$email'      =>  $recipient,
+                    ),
+                    'properties' => array(
+                        'key'  =>  urldecode($reset_key),
+                        'id'   =>  urldecode($user_id),
+                    )
                 )
-            )
-        );
-        $client->PublicAPI->track( $event );
+            );
+            $client->PublicAPI->track( $event );
+        }else{
+            $curl = curl_init();
+            curl_setopt_array($curl, [
+                CURLOPT_URL => "https://a.klaviyo.com/api/events/",
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_ENCODING => "",
+                CURLOPT_MAXREDIRS => 10,
+                CURLOPT_TIMEOUT => 30,
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                CURLOPT_CUSTOMREQUEST => "POST",
+                CURLOPT_POSTFIELDS => json_encode([
+                    'data' => [
+                        'type' => 'event',
+                        'attributes' => [
+                            'properties' => [
+                                'key'  =>  urldecode($reset_key),
+                                'id'   =>  urldecode($user_id),
+                            ],
+                            'metric' => [
+                                'data' => [
+                                    'type' => 'metric',
+                                    'attributes' => [
+                                        'name' => 'Reset password'
+                                    ]
+                                ]
+                            ],
+                            'profile' => [
+                                'data' => [
+                                    'type' => 'profile',
+                                    'attributes' => [
+                                        'properties' => [
+                                            '$email'      =>  $recipient,
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]),
+                CURLOPT_HTTPHEADER => [
+                    "Authorization: Klaviyo-API-Key pk_d253070c08274c1b4beff60b0f7eb648b3",
+                    "accept: application/json",
+                    "content-type: application/json",
+                    "revision: 2024-02-15"
+                ],
+            ]);
+
+            $response = curl_exec($curl);
+            $err = curl_error($curl);
+
+            curl_close($curl);
+
+            if ($err) {
+                //echo "cURL Error #:" . $err;
+            } else {
+                //echo $response;
+            }
+        }
+
     }
 
 };
@@ -2181,71 +2441,71 @@ add_action( 'woocommerce_reset_password_notification', 'action_password_reset', 
 
 /*START TAG filter*/
 if ( is_admin() ) {
-	add_action( 'restrict_manage_posts', 'pcv_restrict_orders', 50 );
-	function pcv_restrict_orders() {
-		global $typenow;
+    add_action( 'restrict_manage_posts', 'pcv_restrict_orders', 50 );
+    function pcv_restrict_orders() {
+        global $typenow;
 
-		if ( 'shop_order' != $typenow ) {
-			return;
-		}
-    $tag_filter = 'none';
-    if ( isset( $_GET['tag_filter_select'] ) && !empty($_GET['tag_filter_select'] )) {
-      $tag_filter = $_GET['tag_filter_select'];
+        if ( 'shop_order' != $typenow ) {
+            return;
+        }
+        $tag_filter = 'none';
+        if ( isset( $_GET['tag_filter_select'] ) && !empty($_GET['tag_filter_select'] )) {
+            $tag_filter = $_GET['tag_filter_select'];
+        }
+
+        $select_field = get_field_object('field_5fd8da54d8885',false);
+
+
+        if( $select_field['choices'] ): ?>
+            <select name='tag_filter_select' id='dropdown_tag_filter'>
+                <?php foreach( $select_field['choices'] as $value => $label ): ?>
+                    <option <?php selected( $value, $tag_filter ); ?> value="<?php echo $value; ?>"><?php echo $label; ?></option>
+                <?php endforeach; ?>
+            </select>
+        <?php endif;
+
+        $history_filter = 'none';
+        if ( isset( $_GET['history_filter_select'] ) && !empty($_GET['history_filter_select'] )) {
+            $history_filter = $_GET['history_filter_select'];
+        }
+        $select_field_history = get_field_object('field_5fea4e7445d49',false);
+        if( $select_field_history['choices'] ): ?>
+            <select name='history_filter_select' id='dropdown_history_filter'>
+                <?php foreach( $select_field_history['choices'] as $value => $label ): ?>
+                    <option <?php selected( $value, $history_filter ); ?> value="<?php echo $value; ?>"><?php echo $label; ?></option>
+                <?php endforeach; ?>
+            </select>
+        <?php endif;
     }
+    add_filter( 'parse_query', 'alter_the_query' );
+    function alter_the_query( $query ) {
+        global $typenow;
+        if ( 'shop_order' == $typenow && $query->is_main_query() ) {
 
-    $select_field = get_field_object('field_5fd8da54d8885',false);
+            $q_query = false;
 
+            if(isset( $_GET['tag_filter_select'] ) && $_GET['tag_filter_select'] != 'none'){
+                $q_key  = 'filter_tag';
+                $q_value = $_GET['tag_filter_select'];
+                $q_query = true;
+            }
+            if(isset( $_GET['history_filter_select'] ) && $_GET['history_filter_select'] != 'none'){
+                $q_key  = 'history_tag';
+                $q_value = $_GET['history_filter_select'];
+                $q_query = true;
+            }
 
-    if( $select_field['choices'] ): ?>
-        <select name='tag_filter_select' id='dropdown_tag_filter'>
-            <?php foreach( $select_field['choices'] as $value => $label ): ?>
-                <option <?php selected( $value, $tag_filter ); ?> value="<?php echo $value; ?>"><?php echo $label; ?></option>
-            <?php endforeach; ?>
-        </select>
-    <?php endif;
+            if($q_query == true){
+                $meta_query[] = array(
+                    'key'		=> $q_key,
+                    'value'		=> $q_value,
+                    'compare'	=> '=',
+                );
+                $query->set('meta_query', $meta_query);
+            }
 
-    $history_filter = 'none';
-    if ( isset( $_GET['history_filter_select'] ) && !empty($_GET['history_filter_select'] )) {
-      $history_filter = $_GET['history_filter_select'];
+        }
     }
-    $select_field_history = get_field_object('field_5fea4e7445d49',false);
-    if( $select_field_history['choices'] ): ?>
-      <select name='history_filter_select' id='dropdown_history_filter'>
-        <?php foreach( $select_field_history['choices'] as $value => $label ): ?>
-          <option <?php selected( $value, $history_filter ); ?> value="<?php echo $value; ?>"><?php echo $label; ?></option>
-        <?php endforeach; ?>
-      </select>
-    <?php endif;
-	}
-  add_filter( 'parse_query', 'alter_the_query' );
-	function alter_the_query( $query ) {
-    global $typenow;
-    if ( 'shop_order' == $typenow && $query->is_main_query() ) {
-
-      $q_query = false;
-
-      if(isset( $_GET['tag_filter_select'] ) && $_GET['tag_filter_select'] != 'none'){
-        $q_key  = 'filter_tag';
-        $q_value = $_GET['tag_filter_select'];
-        $q_query = true;
-      }
-      if(isset( $_GET['history_filter_select'] ) && $_GET['history_filter_select'] != 'none'){
-        $q_key  = 'history_tag';
-        $q_value = $_GET['history_filter_select'];
-        $q_query = true;
-      }
-
-      if($q_query == true){
-        $meta_query[] = array(
-          'key'		=> $q_key,
-          'value'		=> $q_value,
-          'compare'	=> '=',
-        );
-        $query->set('meta_query', $meta_query);
-      }
-
-    }
-  }
 
 }
 add_filter( 'manage_edit-shop_order_columns', 'add_new_column_filter_tag' );
@@ -2259,16 +2519,16 @@ function add_new_column_filter_tag( $columns )
 add_action( 'manage_shop_order_posts_custom_column', 'filtertag_column_content' );
 
 function filtertag_column_content( $column ){
-  global $woocommerce, $post;
+    global $woocommerce, $post;
 
-  if ( 'filtertag_column' === $column ){
-    $filter_tag_value = get_field('filter_tag',$post->ID);
-    echo '<div style="  text-transform: uppercase;" class="css_'.$filter_tag_value.'">'.$filter_tag_value.'</div>';
-  }
-  if ( 'historytag_column' === $column ){
-    $history_tag_value = get_field('history_tag',$post->ID);
-    echo '<div style="  text-transform: uppercase;" class="css_'.$history_tag_value.'">'.$history_tag_value.'</div>';
-  }
+    if ( 'filtertag_column' === $column ){
+        $filter_tag_value = get_field('filter_tag',$post->ID);
+        echo '<div style="  text-transform: uppercase;" class="css_'.$filter_tag_value.'">'.$filter_tag_value.'</div>';
+    }
+    if ( 'historytag_column' === $column ){
+        $history_tag_value = get_field('history_tag',$post->ID);
+        echo '<div style="  text-transform: uppercase;" class="css_'.$history_tag_value.'">'.$history_tag_value.'</div>';
+    }
 
 }
 
@@ -2276,13 +2536,13 @@ function filtertag_column_content( $column ){
 function historytag_update_value( $value, $post_id, $field, $original ) {
 
     if($value != 'none'){
-      $saved_meta_value = get_post_meta( $post_id, 'historytag_meta');
-      $saved_meta_value_unserialize = maybe_unserialize($saved_meta_value[0]);
-      if($value != end($saved_meta_value_unserialize)){
-        $saved_meta_value_unserialize[] = $value;
-        $saved_meta_value_serialize = maybe_serialize( $saved_meta_value_unserialize );
-        update_post_meta( $post_id, 'historytag_meta', $saved_meta_value_serialize );
-      }
+        $saved_meta_value = get_post_meta( $post_id, 'historytag_meta');
+        $saved_meta_value_unserialize = maybe_unserialize($saved_meta_value[0]);
+        if($value != end($saved_meta_value_unserialize)){
+            $saved_meta_value_unserialize[] = $value;
+            $saved_meta_value_serialize = maybe_serialize( $saved_meta_value_unserialize );
+            update_post_meta( $post_id, 'historytag_meta', $saved_meta_value_serialize );
+        }
     }
     return $value;
 }
@@ -2294,13 +2554,13 @@ function pcv_32423456772241_before_order_itemmeta( ){
     global $post;
     $saved_meta_value = get_post_meta( $post->ID, 'historytag_meta');
     if(!empty($saved_meta_value)){
-      $saved_meta_value_unserialize = maybe_unserialize($saved_meta_value[0]);
-      echo '<div>';
-      echo '<h3>History</h3>';
-      foreach ($saved_meta_value_unserialize as $key => $value) {
-        echo '<div style="text-transform:Capitalize;">'.($key+1).'. '.$value.'</div>';
-      }
-      echo '</div>';
+        $saved_meta_value_unserialize = maybe_unserialize($saved_meta_value[0]);
+        echo '<div>';
+        echo '<h3>History</h3>';
+        foreach ($saved_meta_value_unserialize as $key => $value) {
+            echo '<div style="text-transform:Capitalize;">'.($key+1).'. '.$value.'</div>';
+        }
+        echo '</div>';
     }
 }
 
@@ -2310,60 +2570,60 @@ function pcv_32423456772241_before_order_itemmeta( ){
 /* START Bulk Edit order*/
 add_filter( 'bulk_actions-edit-shop_order', 'pcv_register_bulk_action' );
 function pcv_register_bulk_action( $bulk_actions ) {
-	$bulk_actions['acf_quick_edit_pcv'] = 'PO bulk update';
-	return $bulk_actions;
+    $bulk_actions['acf_quick_edit_pcv'] = 'PO bulk update';
+    return $bulk_actions;
 }
 add_action( 'admin_action_acf_quick_edit_pcv', 'pcv_bulk_process_acf_edit' );
 function pcv_bulk_process_acf_edit() {
 
-	if( !isset( $_REQUEST['post'] ) && !is_array( $_REQUEST['post'] ) )
-		return;
+    if( !isset( $_REQUEST['post'] ) && !is_array( $_REQUEST['post'] ) )
+        return;
 
-	foreach( $_REQUEST['post'] as $order_id ) {
-    $order_id = (int)$order_id;
+    foreach( $_REQUEST['post'] as $order_id ) {
+        $order_id = (int)$order_id;
 
-    if ( isset( $_REQUEST['new_lab_po'] ) && !empty($_REQUEST['new_lab_po'] )) {
-      $field_key = "lab_po_mm";
-      $new_po_number = $_REQUEST['new_lab_po'];
-      update_field( $field_key, $new_po_number, $order_id );
+        if ( isset( $_REQUEST['new_lab_po'] ) && !empty($_REQUEST['new_lab_po'] )) {
+            $field_key = "lab_po_mm";
+            $new_po_number = $_REQUEST['new_lab_po'];
+            update_field( $field_key, $new_po_number, $order_id );
+        }
+
+        if ( isset( $_REQUEST['new_po_number'] ) && !empty($_REQUEST['new_po_number'] )) {
+            $field_key = "po_number_mm";
+            $new_po_number = $_REQUEST['new_po_number'];
+            update_field( $field_key, $new_po_number, $order_id );
+        }
+
+        if ( isset( $_REQUEST['new_confirmation'] ) && !empty($_REQUEST['new_confirmation'] )) {
+            $field_key = "brand_confirmation_mm";
+            $new_po_number = $_REQUEST['new_confirmation'];
+            update_field( $field_key, $new_po_number, $order_id );
+        }
+
+        if ( isset( $_GET['tag_filter_select'] ) && !empty($_GET['tag_filter_select'] ) && $_GET['tag_filter_select'] != 'none') {
+            $field_key = "filter_tag";
+            $new_tag_filter = $_REQUEST['tag_filter_select'];
+            update_field( $field_key, $new_tag_filter, $order_id );
+        }
+
+        if ( isset( $_GET['history_filter_select'] ) && !empty($_GET['history_filter_select'] ) && $_GET['history_filter_select'] != 'none') {
+            $field_key = "history_tag";
+            $new_history_filter = $_REQUEST['history_filter_select'];
+            update_field( $field_key, $new_history_filter, $order_id );
+        }
+
     }
 
-    if ( isset( $_REQUEST['new_po_number'] ) && !empty($_REQUEST['new_po_number'] )) {
-      $field_key = "po_number_mm";
-      $new_po_number = $_REQUEST['new_po_number'];
-      update_field( $field_key, $new_po_number, $order_id );
-    }
+    $location = add_query_arg( array(
+        'post_type' => 'shop_order',
+        'acf_quick_edit_pcv' => 1,
+        'changed' => count( $_REQUEST['post'] ),
+        's' => join( $_REQUEST['post'], ',' ),
+        'post_status' => 'all'
+    ), 'edit.php' );
 
-    if ( isset( $_REQUEST['new_confirmation'] ) && !empty($_REQUEST['new_confirmation'] )) {
-      $field_key = "brand_confirmation_mm";
-      $new_po_number = $_REQUEST['new_confirmation'];
-      update_field( $field_key, $new_po_number, $order_id );
-    }
-
-    if ( isset( $_GET['tag_filter_select'] ) && !empty($_GET['tag_filter_select'] ) && $_GET['tag_filter_select'] != 'none') {
-      $field_key = "filter_tag";
-      $new_tag_filter = $_REQUEST['tag_filter_select'];
-      update_field( $field_key, $new_tag_filter, $order_id );
-    }
-
-    if ( isset( $_GET['history_filter_select'] ) && !empty($_GET['history_filter_select'] ) && $_GET['history_filter_select'] != 'none') {
-      $field_key = "history_tag";
-      $new_history_filter = $_REQUEST['history_filter_select'];
-      update_field( $field_key, $new_history_filter, $order_id );
-    }
-
-	}
-
-  $location = add_query_arg( array(
-    'post_type' => 'shop_order',
-		'acf_quick_edit_pcv' => 1,
-		'changed' => count( $_REQUEST['post'] ),
-		's' => join( $_REQUEST['post'], ',' ),
-		'post_status' => 'all'
-	), 'edit.php' );
-
-	wp_redirect( admin_url( $location ) );
-	exit;
+    wp_redirect( admin_url( $location ) );
+    exit;
 
 }
 
@@ -2371,18 +2631,18 @@ add_action('admin_notices', 'pcv_custom_order_status_notices');
 
 function pcv_custom_order_status_notices() {
 
-	global $pagenow, $typenow;
+    global $pagenow, $typenow;
 
-	if( $typenow == 'shop_order'
-	 && $pagenow == 'edit.php'
-	 && isset( $_REQUEST['acf_quick_edit_pcv'] )
-	 && $_REQUEST['acf_quick_edit_pcv'] == 1
-	 && isset( $_REQUEST['changed'] ) ) {
+    if( $typenow == 'shop_order'
+        && $pagenow == 'edit.php'
+        && isset( $_REQUEST['acf_quick_edit_pcv'] )
+        && $_REQUEST['acf_quick_edit_pcv'] == 1
+        && isset( $_REQUEST['changed'] ) ) {
 
-		$message = sprintf( _n( 'Order status changed.', '%s order updated.', $_REQUEST['changed'] ), number_format_i18n( $_REQUEST['changed'] ) );
-		echo "<div class=\"updated\"><p>{$message}</p></div>";
+        $message = sprintf( _n( 'Order status changed.', '%s order updated.', $_REQUEST['changed'] ), number_format_i18n( $_REQUEST['changed'] ) );
+        echo "<div class=\"updated\"><p>{$message}</p></div>";
 
-	}
+    }
 
 }
 
@@ -2399,23 +2659,23 @@ add_action('admin_enqueue_scripts', 'my_enqueue');
 //Modified version of search_custom_fields fuction located in File wp-content/plugins/woocommerce/includes/admin/list-tables/class-wc-admin-list-table-orders.php Line 886
 function woo_multiple_order_search( $query_vars ) {
 
-  global $typenow;
-  global $pagenow;
+    global $typenow;
+    global $pagenow;
 
-  if ( 'shop_order' === $typenow && isset( $_GET['s'] ) && 'edit.php' === $pagenow && $query_vars->is_main_query() ) {
+    if ( 'shop_order' === $typenow && isset( $_GET['s'] ) && 'edit.php' === $pagenow && $query_vars->is_main_query() ) {
 
-      $search_term = esc_sql( sanitize_text_field( $_GET['s'] ) );
+        $search_term = esc_sql( sanitize_text_field( $_GET['s'] ) );
 
-      if (strpos($search_term, ',') == false) return $query_vars;
+        if (strpos($search_term, ',') == false) return $query_vars;
 
-      $order_ids = explode(',',$search_term);
+        $order_ids = explode(',',$search_term);
 
-      if(is_array($order_ids)){
-        unset( $query_vars->query_vars['s'] );
-        $query_vars->set( 'post__in', $order_ids );
-      }
+        if(is_array($order_ids)){
+            unset( $query_vars->query_vars['s'] );
+            $query_vars->set( 'post__in', $order_ids );
+        }
 
-  }
+    }
 
 }
 add_action( 'parse_query', 'woo_multiple_order_search', 20 );
@@ -2440,68 +2700,68 @@ function remove_extra_image_sizes() {
 add_action('init', 'remove_extra_image_sizes');
 
 function move_woocommerce_message(){
-  remove_action( 'woocommerce_before_cart', 'woocommerce_output_all_notices', 10 );
-  add_action( 'woocommerce_before_cart_table', 'woocommerce_output_all_notices', 10 );
+    remove_action( 'woocommerce_before_cart', 'woocommerce_output_all_notices', 10 );
+    add_action( 'woocommerce_before_cart_table', 'woocommerce_output_all_notices', 10 );
 }
 add_filter('wp', 'move_woocommerce_message');
 
 /*START relevanct product on top page*/
 
 function check_handpicked_products(){
-  $show_handpicked_products = true;
-  $paged = (get_query_var('paged')) ? get_query_var('paged') : 1;
-  if($paged > 1){
-    $show_handpicked_products = false;
-  }
-  if( (isset( $_GET['filters'] ) &&  !empty($_GET['filters'])) || (isset( $_GET['product_orderby'] ) &&  !empty($_GET['product_orderby']) &&  $_GET['product_orderby']!='popularity' ) ){
-    $show_handpicked_products = false;
-  }
-  return $show_handpicked_products;
+    $show_handpicked_products = true;
+    $paged = (get_query_var('paged')) ? get_query_var('paged') : 1;
+    if($paged > 1){
+        $show_handpicked_products = false;
+    }
+    if( (isset( $_GET['filters'] ) &&  !empty($_GET['filters'])) || (isset( $_GET['product_orderby'] ) &&  !empty($_GET['product_orderby']) &&  $_GET['product_orderby']!='popularity' ) ){
+        $show_handpicked_products = false;
+    }
+    return $show_handpicked_products;
 }
 
 function check_handpicked_products2(){
-  $show_handpicked_products = true;
-  if( (isset( $_GET['filters'] ) &&  !empty($_GET['filters'])) || (isset( $_GET['product_orderby'] ) &&  !empty($_GET['product_orderby'])) &&  $_GET['product_orderby']!='popularity' ){
-    $show_handpicked_products = false;
-  }
-  return $show_handpicked_products;
+    $show_handpicked_products = true;
+    if( (isset( $_GET['filters'] ) &&  !empty($_GET['filters'])) || (isset( $_GET['product_orderby'] ) &&  !empty($_GET['product_orderby'])) &&  $_GET['product_orderby']!='popularity' ){
+        $show_handpicked_products = false;
+    }
+    return $show_handpicked_products;
 }
 
 function pcv_wc_product_loop_start(){
-  if(check_handpicked_products()){
-    $term = get_queried_object();
-    $top_products = get_field('top_products_on_wc_category_page',$term);
+    if(check_handpicked_products()){
+        $term = get_queried_object();
+        $top_products = get_field('top_products_on_wc_category_page',$term);
 
-  	if(is_array($top_products) && !empty($top_products)){
+        if(is_array($top_products) && !empty($top_products)){
 
-      //Mansoor - START - sorting product on base of post_in using CSS order attribute
-      $num = -1 * abs(count($top_products));
-      echo '<style type="text/css">';
-      foreach ($top_products as $top_product) {
-        echo "li.product.post-".$top_product."{order:".$num.";}";
-        $num++;
-      }
-      echo '</style>';
-      //Mansoor - END - sorting product on base of post_in using CSS order attribute
+            //Mansoor - START - sorting product on base of post_in using CSS order attribute
+            $num = -1 * abs(count($top_products));
+            echo '<style type="text/css">';
+            foreach ($top_products as $top_product) {
+                echo "li.product.post-".$top_product."{order:".$num.";}";
+                $num++;
+            }
+            echo '</style>';
+            //Mansoor - END - sorting product on base of post_in using CSS order attribute
 
-      $ids = implode(', ', $top_products);
-      $shortcode_output = do_shortcode( "[products ids='".$ids."' ]" );
-      $patterns = array('/<ul[^>]*>/', '/<\/ul>/', '/^<div[^>]*>|<\/div>$/');
-      $output = preg_replace($patterns, '', $shortcode_output);
-      echo $output;
+            $ids = implode(', ', $top_products);
+            $shortcode_output = do_shortcode( "[products ids='".$ids."' ]" );
+            $patterns = array('/<ul[^>]*>/', '/<\/ul>/', '/^<div[^>]*>|<\/div>$/');
+            $output = preg_replace($patterns, '', $shortcode_output);
+            echo $output;
+        }
     }
-  }
 }
 add_action( 'woocommerce_product_loop_start_hook', 'pcv_wc_product_loop_start' );
 
 
 function pcv_wc_product_query( $query ) {
     if(check_handpicked_products2()){
-      $term = get_queried_object();
-      $top_products = get_field('top_products_on_wc_category_page',$term);
-      if(is_array($top_products) && !empty($top_products)){
-        $query->set( 'post__not_in', $top_products);
-      }
+        $term = get_queried_object();
+        $top_products = get_field('top_products_on_wc_category_page',$term);
+        if(is_array($top_products) && !empty($top_products)){
+            $query->set( 'post__not_in', $top_products);
+        }
 
     }
 }
@@ -2513,31 +2773,31 @@ add_action( 'woocommerce_product_query', 'pcv_wc_product_query' );
 add_action( 'woocommerce_product_after_variable_attributes', 'variation_settings_fields', 10, 3 );
 function variation_settings_fields( $loop, $variation_data, $variation ) {
 
-  echo '<div style="clear:both;">';
-  // Text Field
-	woocommerce_wp_text_input(
-		array(
-			'id'          => '_vcost[' . $variation->ID . ']',
-			'label'       	=> __( 'COST', 'woocommerce' ),
-			'placeholder' 	=> '',
-			'desc_tip'    => 'true',
-			'description' 	=> __( 'Enter the Cost', 'textdomain' ),
-			'value'       => get_post_meta( $variation->ID, '_vcost', true )
-		)
-	);
-  echo '</div>';
+    echo '<div style="clear:both;">';
+    // Text Field
+    woocommerce_wp_text_input(
+        array(
+            'id'          => '_vcost[' . $variation->ID . ']',
+            'label'       	=> __( 'COST', 'woocommerce' ),
+            'placeholder' 	=> '',
+            'desc_tip'    => 'true',
+            'description' 	=> __( 'Enter the Cost', 'textdomain' ),
+            'value'       => get_post_meta( $variation->ID, '_vcost', true )
+        )
+    );
+    echo '</div>';
 }
 // Save Variation COST Meta Field Settings
 add_action( 'woocommerce_save_product_variation', 'save_variation_settings_fields', 10, 2 );
 function save_variation_settings_fields( $post_id ) {
 
-  $vcost_post = $_POST['_vcost'][ $post_id ];
-  // save the gtin
-  if(isset($vcost_post) && !empty($vcost_post)){
-    update_post_meta($post_id,'_vcost', esc_attr($vcost_post));
+    $vcost_post = $_POST['_vcost'][ $post_id ];
+    // save the gtin
+    if(isset($vcost_post) && !empty($vcost_post)){
+        update_post_meta($post_id,'_vcost', esc_attr($vcost_post));
     }else{
-    delete_post_meta($post_id,'_vcost', '');
-  }
+        delete_post_meta($post_id,'_vcost', '');
+    }
 
 }
 function wpd_do_stuff_on_404(){
@@ -2552,3 +2812,77 @@ function wpd_do_stuff_on_404(){
     }
 }
 add_action( 'template_redirect', 'wpd_do_stuff_on_404' );
+
+function mo_GTM_head_script_on_thankyou_page(){
+    if (!is_wc_endpoint_url('order-received')) {
+        return; // Only add on WooCommerce Thank You (Order Received) page
+    }
+    $order_id = absint(get_query_var('order-received'));
+
+    if (!$order_id) {
+        return;
+    }
+    $order = wc_get_order($order_id);
+    //
+    $transaction_id = $order->get_transaction_id();
+    if ($transaction_id) {
+        echo "<!-- Event snippet for Sale conversion page --><script>";
+        echo "gtag('event', 'conversion', { 'send_to': 'AW-969962689/unWgCJeJmAUQwenBzgM', 'value': ".$order->get_total() . ", 'currency': 'USD', 'transaction_id': '".$transaction_id."' });";
+        echo "</script>";
+    }
+
+}
+
+add_action( 'wp_head', 'mo_GTM_head_script_on_thankyou_page' );
+
+function sgp_MO_head_script_on_thankyou_page(){
+    if (!is_wc_endpoint_url('order-received')) {
+        return; // Only add on WooCommerce Thank You (Order Received) page
+    }
+    $order_id = absint(get_query_var('order-received'));
+
+    if (!$order_id) {
+        return;
+    }
+    $order = wc_get_order($order_id);
+    //
+    echo "<script>";
+    echo "dataLayer.push({'event': 'purchase', 'enhanced_conversion_data': {'email': '".$order->get_billing_email()."'}});";
+    echo "</script>";
+}
+
+add_action( 'wp_head', 'sgp_MO_head_script_on_thankyou_page' );
+
+
+add_filter( 'wc_payment_gateway_transaction_response_user_message', function( $message, $message_id, $helper ) {
+    static $revised_messages = [
+        'error' => 'Your payment could not be processed.  Pleasedouble check the details or try an alternate form of payment. If the issue persists, please contact your card issuer.',
+        'decline' => 'Your payment could not be processed.  Please try an alternate form of payment. If the issue persists, please contact your card issuer.',
+        'csc_invalid' => 'Your payment could not be processed due to an incorrect CVV code. Please double-check the 3 or 4-digit code and try again.',
+        'csc_missing' => 'Your payment could not be processed due to an incorrect CVV code. Please double-check the 3 or 4-digit code and try again.',
+        'card_type_not_accepted' => 'Your payment could not be processed.  Please try an alternate form of payment. If the issue persists, please contact your card issuer.',
+        'card_type_invalid' => 'Your payment could not be processed.  Please try an alternate form of payment. If the issue persists, please contact your card issuer.',
+        'card_number_type_invalid' => 'Your payment could not be processed.  Please try an alternate form of payment. If the issue persists, please contact your card issuer.',
+        'card_number_invalid' => 'Your payment could not be processed because the card number is invalid.  Please re-enter the card details or try an alternate form of payment. If the issue persists, please contact your card issuer.',
+        'card_number_missing' => 'Your payment could not be processed because the card number is invalid.  Please re-enter the card details or try an alternate form of payment. If the issue persists, please contact your card issuer.',
+        'card_expiry_invalid' => 'Your payment could not be processed because the expiration date is invalid.  Please re-enter the card details or try an alternate form of payment. If the issue persists, please contact your card issuer.',
+        'card_expiry_month_invalid' => 'Your payment could not be processed because the expiration date is invalid.  Please re-enter the card details or try an alternate form of payment. If the issue persists, please contact your card issuer.',
+        'card_expiry_year_invalid' => 'Your payment could not be processed because the expiration date is invalid.  Please re-enter the card details or try an alternate form of payment. If the issue persists, please contact your card issuer.',
+        'card_expiry_missing' => 'Your payment could not be processed because the expiration date is invalid.  Please re-enter the card details or try an alternate form of payment. If the issue persists, please contact your card issuer.',
+        'card_expired' => 'Your payment could not be processed because the card is expired.  Please try an alternate form of payment. If the issue persists, please contact your card issuer.',
+        'card_declined' => 'Your payment could not be processed.  Please try an alternate form of payment. If the issue persists, please contact your card issuer.',
+        'insufficient_funds' => 'Your payment could not be processed.  Please try an alternate form of payment. If the issue persists, please contact your card issuer.',
+        'card_inactive' => 'Your payment could not be processed because the card is inactive.  Please try an alternate form of payment. If the issue persists, please contact your card issuer.',
+        'credit_limit_reached' => 'Your payment could not be processed because of the card limit.  Please try an alternate form of payment. If the issue persists, please contact your card issuer.',
+        'csc_mismatch' => 'Your payment could not be processed due to an incorrect CVV code. Please double-check the 3 or 4-digit code and try again.',
+        'avs_mismatch' => 'Your payment could not be processed because the billing address does not match the address on file with your card issuer.
+Please verify your billing address and try again.
+If the issue persists, please contact your card issuer.',
+    ];
+
+    if ( isset( $revised_messages[ $message_id ] ) && '' !== trim( $revised_messages[ $message_id ] ) ) {
+        $message = $revised_messages[ $message_id ];
+    }
+
+    return $revised_messages;
+}, 10, 3 );

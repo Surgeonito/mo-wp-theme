@@ -169,9 +169,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 				if (data.values[i].title=='Select PD:')
 					pd1=data.values[i].value;
 				if (data.values[i].title=='Left PD:')
-					pd1='OD '+data.values[i].value+' / ';
+					pd1='OS '+data.values[i].value+' / ';
 				if (data.values[i].title=='Right PD:')
-					pd2='OS '+data.values[i].value;
+					pd2='OD '+data.values[i].value;
 				 #>
 
 			<# }else{ #>

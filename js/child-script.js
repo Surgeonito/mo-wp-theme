@@ -579,7 +579,7 @@ function continue_to_payment_step(){
 			add_customze_lens_button();
 			//tm_box_fixed();
 		}
-		if ( field.val() == "Non-Prescription Lens_1" ) {
+		if ( field.val() == "Non-Prescription Lens_1" || field.val() == "Non-Prescription Safety Lens_1" || field.val() == 'Frames Only_2') {
 			single_add_to_cart_button.show();
 			jQuery('.single_customize_lens_button').remove();
 		}
