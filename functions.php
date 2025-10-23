@@ -68,6 +68,27 @@ add_action( 'wp_enqueue_scripts', 'add_avada_child_stylesheet' );
 function add_avada_child_stylesheet() {
 
 
+    $plugin_rel = 'woocommerce-tm-extra-product-options/tm-woo-extra-product-options.php';
+    if ( ! function_exists('is_plugin_active') ) {
+        require_once ABSPATH . 'wp-admin/includes/plugin.php';
+    }
+    $plugin_file = WP_PLUGIN_DIR . '/' . $plugin_rel;
+    if ( ! function_exists('get_plugin_data') ) {
+        require_once ABSPATH . 'wp-admin/includes/plugin.php';
+    }
+    $data    = get_plugin_data($plugin_file, false, false);
+    $version = isset($data['Version']) ? $data['Version'] : '0';
+    if ( version_compare($version, '4.9.6.1', '==') ) {
+        $newtmo_suf = '';
+    } elseif ( version_compare($version, '4.9.6.1', '>') ) {
+        $newtmo_suf = '-new';
+    }
+
+    wp_enqueue_style('tm-options-custom', get_stylesheet_directory_uri() . '/inc/tm-options-custom'.$newtmo_suf.'.css');
+    wp_enqueue_script('tm-options-custom', get_stylesheet_directory_uri() . '/inc/tm-options-custom'.$newtmo_suf.'.js', array('jquery'), '', true);
+
+
+
     $url= $_SERVER['SERVER_NAME'] . $_SERVER['REQUEST_URI'];
     if (strpos($url,'request-warranty') !== false || is_page('return-center')) {
         wp_enqueue_script( 'warranties_list', plugins_url( 'assets/js/list.js', WooCommerce_Warranty::$plugin_file ), array('jquery') );
