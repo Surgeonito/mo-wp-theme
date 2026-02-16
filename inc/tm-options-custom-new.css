@@ -371,7 +371,7 @@ li.tc-active .tm-epo-field-label input[type="checkbox"] ~ .tc-label.tm-epo-style
 	position: absolute;
 	left: 20px;
 	border: none !important;
-	top: 30px;
+	top: 15px;
 }
 .tc-extra-product-options .price.tc-price{
 	position: absolute;
@@ -393,7 +393,7 @@ li.tc-active .tm-epo-field-label input[type="checkbox"] ~ .tc-label.tm-epo-style
 	}
 	.tc-extra-product-options .price.tc-price+i{
 
-		left: 100px;
+		right: 30px !important;
 		top: 30px;
 		padding-right: 55px;
 	}
@@ -403,17 +403,6 @@ li.tc-active .tm-epo-field-label input[type="checkbox"] ~ .tc-label.tm-epo-style
 	display: block;
 }
 
-.tm-extra-product-options ul.tmcp-ul-wrap.tm-extra-product-options-checkbox li.tmcp-field-wrap label:after, .tm-extra-product-options ul.tmcp-ul-wrap.tm-extra-product-options-radio li.tmcp-field-wrap label:after{
-	content: "";
-	display: block;
-	width: 80%;
-	width: calc(100% - 90px);
-	height: 100%;
-	left: 0;
-	top: 0;
-	position: absolute;
-	z-index: 9;
-}
 
 .confirmation_right_align-ul{
 	text-align: right;
@@ -464,9 +453,7 @@ font[color="Red"] {
 	text-align: left;
 	padding-right: 96px;
 }
-.tm-tooltip.tcfa-question-circle:before{
-	display:none;
-}
+
 .tc-mode-images .tc-inline-description{
 	text-align:left;
 }
@@ -498,7 +485,7 @@ font[color="Red"] {
 	border: 5px solid #ffffff; background: #ffffff; box-shadow: inset 0px 0px 0px 1px #d0d0d0; box-sizing: border-box; padding:10px; min-height: 80px;
 }
 .radio-image-label, .checkbox-image-label{
-	padding:5px 0 0 0;
+	padding-top:25px !important;
 }
 
 
@@ -809,6 +796,7 @@ a.pupillary-distance{ color: #427ed1; display: block; line-height: 20px; font-si
 @media only screen and (min-width: 1051px) {
 	.tc-tab-slide{
 		width: 65%;
+		padding-top: 10px;
 	}
 }
 .view_lens_selection_detail{
@@ -1042,7 +1030,7 @@ a.pupillary-distance{ color: #427ed1; display: block; line-height: 20px; font-si
 }
 
 .tm-extra-product-options .prescription_radio_button-div ul.tmcp-ul-wrap.tm-element-ul-radio li .tc-epo-style-wrapper{
-
+	
 }
 .tm-extra-product-options .prescription_radio_button-div ul.tmcp-ul-wrap.tm-element-ul-radio li .tc-label-wrap{
 	align-items: center;
@@ -1081,11 +1069,11 @@ body.single-product .tm-box-fixed .tm-epo-required {
 	color: #3E5166 !important;
 }
 .tmhexcolorimage-li-nowh{
-	min-height: 135px !important;
+	min-height: 80px !important;
 	background: #fff;
 }
 .tmhexcolorimage-li-nowh{
-	border: 2px solid #fff !important;
+	box-shadow:inset 0px 0px 0px 1px #d0d0d0;
 }
 .tmhexcolorimage-li-nowh.tc-active{
 	border: 2px solid #333F4D !important;
@@ -1093,8 +1081,14 @@ body.single-product .tm-box-fixed .tm-epo-required {
 .tmhexcolorimage-li-nowh .tc-label-inner{
 	justify-items: start !important;
 }
+.tmhexcolorimage-li-nowh .tc-label-inner i:first-of-type{
+	display: none;
+}
+.tc-extra-product-options .price.tc-price + i{
+	top: 25px;
+}
 .tmhexcolorimage-li-nowh .tmcp-field-wrap-inner{
-	min-height: 135px !important;
+	min-height: 80px !important;
 }
 .tmhexcolorimage-li-nowh .tc-label-text{
 	font-size: 18px;
@@ -1102,16 +1096,7 @@ body.single-product .tm-box-fixed .tm-epo-required {
 li.tmcp-field-wrap i.tm-tooltip.tc-epo-style-space:before{
 	display: none !important;
 }
-li.tmcp-field-wrap i.tm-tooltip.tc-tooltip:after{
-	content: attr(data-tm-tooltip-html);
-	font-family: "Inter", sans-serif;
-	font-style: normal;
-	font-weight: 400;
-	line-height: 140%;
-	color: #0A1221;
-	font-size: 14px;
-	margin-left: 0;
-}
+
 @media only screen and (max-width: 560px) {
 	.tmhexcolorimage-li-nowh .tc-label-text{
 		font-size: 15px;
@@ -1129,9 +1114,6 @@ li.tmcp-field-wrap i.tm-tooltip.tc-tooltip:after{
 	}
 }
 
-li.tmcp-field-wrap i.tm-tooltip.tc-epo-style-space{
-	display: none;
-}
 
 .cpf-upload-wrap{
 	background:#fff;
@@ -1395,10 +1377,7 @@ body.single-product .tm-owl-slider .owl-item .tc-tab-slide .tm_order_summary-div
 .float-editbox{
 	height: inherit;
 }
-.tc-tooltip{
-	width: 100%;
-	text-align: left;
-}
+
 @media (min-width: 0px) and (max-width: 767px) {
 	form.woocommerce-cart-form .woocommerce-message {
 		flex-direction: column;
@@ -1411,4 +1390,19 @@ body.single-product .tm-owl-slider .owl-item .tc-tab-slide .tm_order_summary-div
 .element_11 img.radio-image.tc-center {
 	margin-top: -20px !important;
 	margin-bottom: 20px !important;
+}
+.tmhexcolorimage-li-nowh.thinline {
+  border: 2px solid transparent !important;
+}
+.tc-extra-product-options .price.tc-price{
+	top: 25px;
+}
+.tmhexcolorimage-li-nowh {
+	border: 2px solid transparent !important;
+}
+ul:not(.prescription_radio_button-ul)>li.tmcp-field-wrap.tc-active {
+	border: 2px solid #333F4D !important;
+}
+.owl-stage-outer.owl-height{
+	min-height: 600px;
 }

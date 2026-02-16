@@ -15,15 +15,22 @@
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! isset( $textbeforeprice ) || ! isset( $textafterprice ) || ! isset( $hide_amount ) || ! isset( $amount ) || ! isset( $original_amount ) ) {
+if ( ! isset( $hide_amount ) || ! isset( $amount ) || ! isset( $original_amount ) ) {
 	return;
+}
+
+if ( ! isset( $textbeforeprice ) ) {
+	$textbeforeprice = '';
+}
+if ( ! isset( $textafterprice ) ) {
+	$textafterprice = '';
 }
 ?>
 <?php
 if ( isset( $hide_amount ) && isset( $textbeforeprice ) && $textbeforeprice != '' ) { ?>
 	<span class="before-amount<?php if ( ! empty( $hide_amount ) ){ echo esc_attr( $hide_amount ); } ?>"><?php echo apply_filters( 'wc_epo_kses', esc_html( $textbeforeprice ), $textbeforeprice ); ?></span>
 <?php } ?>
-    <span class="price tc-price<?php echo esc_attr( $hide_amount ); ?>">
+    <span class="price tc-price <?php echo esc_attr( $hide_amount ); ?>">
 	<span class="amount"><?php echo esc_html( $amount ); ?></span>
 </span>
 <?php

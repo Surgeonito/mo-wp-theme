@@ -975,9 +975,7 @@ form.comment-form{
 /*.cart-collaterals .wc-proceed-to-checkout .checkout-button{
     display: none !important;
 }*/
-.cart-collaterals .avada-coupon-fields{
-    display: none;
-}
+
 .cart-payment-buttons{margin-top: 30px;}
 .cart-payment-buttons > a, .separator-or-pay-with{
     display: block;
@@ -5919,8 +5917,7 @@ tr.shipCouponTr .shipping-coupon {
     cursor: pointer;
 }
 
-#wrapper .post-content .shop_table .woocommerce-shipping-calculator h2:after,
-#wrapper .post-content .shop_table .coupon h2:after {
+#wrapper .post-content .shop_table .woocommerce-shipping-calculator h2:after{
     content: "\e61f";
     position: absolute;
     top: 14px;
@@ -5941,8 +5938,7 @@ h2.sidebarAccordActive:after,
     -moz-transform: rotate(180deg);
 }
 
-#wrapper .woocommerce-shipping-calculator .avada-shipping-calculator-form,
-#wrapper .coupon .avada-coupon-fields {
+#wrapper .woocommerce-shipping-calculator .avada-shipping-calculator-form{
     display: none;
     float: left;
     padding: 5px 0 20px;
@@ -6139,10 +6135,6 @@ h2.sidebarAccordActive:after,
     padding: 18px 15px;
 }
 
-#boxed-wrapper #wrapper .coupon .avada-coupon-fields {
-    display: none !important;
-}
-
 #boxed-wrapper
 #wrapper
 .coupon
@@ -6201,9 +6193,7 @@ h2.sidebarAccordActive:after,
 }
 
 @media (max-width: 550px) {
-    #wrapper .coupon .avada-coupon-fields {
-        display: block !important;
-    }
+
 
     #wrapper .coupon #avada_coupon_code {
         width: 65%;

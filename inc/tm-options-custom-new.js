@@ -1,3 +1,16 @@
+jQuery( document ).ready(function($) {
+	if($('select[name="attribute_pa_prescription"], select[name="attribute_pa_prescription-option"]').length > 0 ) {
+		$('.prescription_radio_button-ul').css({"height": "0", "overflow": "hidden"});
+		$('select[name="attribute_pa_prescription"], select[name="attribute_pa_prescription-option"]').change(function(){
+			var selectedValue = $(this).children("option:selected").val();
+			//console.log(selectedValue);
+			if(selectedValue == 'yes' || selectedValue == 'prescription-sunglasses' || selectedValue == 'prescription-safety-glasses' || selectedValue == 'prescription-goggles' || selectedValue == 'prescription-glasses' || selectedValue == 'prescription-safety-glasses'){
+				$('input[id^=tmcp_choice_0_0_1]').trigger('click');
+			}else{
+				$('input[id^=tmcp_choice_0_1_2]').trigger('click');
+			}
+		});
+	}});
 jQuery( window ).on('load', function() {
 
 	var journey_step = 1;
@@ -53,7 +66,7 @@ jQuery( window ).on('load', function() {
 
 		if ( field.val() == "Prescription Lens_0" ) {
 
-			add_customze_lens_button();
+			add_customze_lens_button(field.val());
 			//tm_box_fixed();
 		}
 		if ( field.val() == "Non-Prescription Lens_1" || field.val() == "Non-Prescription Safety Lens_1" || field.val() == 'Frames Only_2' || field.val() == 'Inserts Only_1' ) {
@@ -160,7 +173,7 @@ jQuery( window ).on('load', function() {
 				lazyimagesloadall();
 
 				journey_step = 1;
-				emitDLEvent(journey_step);
+				//emitDLEvent(journey_step);
 			}else{
 				return false;
 				//alert('Please select product options before customizing lens.');
@@ -175,13 +188,13 @@ jQuery( window ).on('load', function() {
 		});
 	}
 
-	function add_customze_lens_button(){
+	function add_customze_lens_button(field = ''){
 		let disabled = 'disabled';
 		//single_add_to_cart_button = jQuery( '.variations_form .single_add_to_cart_button' );
-		single_add_to_cart_button = jQuery( 'form.cart .single_add_to_cart_button' );
+		single_add_to_cart_button = jQuery( 'form.cart button.single_add_to_cart_button' );
 
-		if(jQuery('form.cart #pa_color').length){
-			if(jQuery('form.cart #pa_color').val() != ''){
+		if(jQuery('form.cart #pa_frame-color-detail').length){
+			if(jQuery('form.cart #pa_frame-color-detail').val() != ''){
 				disabled = '';
 			}
 		}else{
@@ -190,9 +203,18 @@ jQuery( window ).on('load', function() {
 
 		if(!jQuery('.single_customize_lens_button').length && jQuery('.tc-extra-product-options').length){
 			if(jQuery('.prescription_radio_button-div').length){ //if prescription found
-				var prescription_check = jQuery('input[name="attribute_pa_prescription-option"]:checked').val();
-				single_add_to_cart_button.hide();
-				single_add_to_cart_button.after('<a class="single_add_to_cart_button button single_customize_lens_button">Customize lens</a>');
+				var prescription_check = jQuery('select[name="attribute_pa_prescription-option"]:selected');
+				if(!prescription_check.length || prescription_check.val() !='frame-only'){
+					//case when there is NO 'prescription option' attribute
+					let selected_mode = jQuery('.prescription_radio_button-div li.tc-active input.prescription_radio_button').val();
+					if ( field != 'Prescription Lens_0' && (selected_mode == "Non-Prescription Lens_1" || selected_mode == "Non-Prescription Safety Lens_1" || selected_mode == 'Frames Only_2' || selected_mode == 'Inserts Only_1' )) {
+						//if the prescription radio is already selected - don't change anything
+					}else{
+						single_add_to_cart_button.hide();
+						single_add_to_cart_button.after('<a class="single_add_to_cart_button button single_customize_lens_button '+disabled+'">Customize lens</a>');
+					}
+				}
+
 			}
 		}else{
 			if(disabled==''){
@@ -350,7 +372,7 @@ jQuery( window ).on('load', function() {
 		jQuery( ".owl-steps" ).find("[data-step='" + step + "']").addClass("active");
 		if(journey_step != step) {
 			journey_step = step;
-			emitDLEvent(journey_step);
+			//emitDLEvent(journey_step);
 		}
 	}
 
@@ -423,5 +445,11 @@ jQuery( window ).on('load', function() {
 	jQuery('.variations_form select').on('change', function() {
 		add_customze_lens_button();
 	});
+
+	//hide the prescription_radio_button-ul if prescription attribute is present
+	if(jQuery('select[name="attribute_pa_prescription-option"]').length){
+		jQuery('.prescription_radio_button-div').hide();
+
+	}
 
 });
