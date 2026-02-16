@@ -889,13 +889,7 @@ window['MOCartPageDesign1785'] = function(){
         jQuery(this).addClass('sidebarAccordActive').next().css('display', 'block');
       }
     });
-    jQuery(document).on('click', '.coupon > h2', function(){
-      if(jQuery(this).hasClass('sidebarAccordActive')){
-        jQuery(this).removeClass('sidebarAccordActive');
-      }else{
-        jQuery(this).addClass('sidebarAccordActive');
-      }
-    });
+   
     jQuery(document).on('change', '.shop_table .product-quantity .quantity .input-text.qty', function(){
 			jQuery("[name='update_cart']").prop("disabled", false);
         	jQuery('.woocommerce .cart-collaterals .fusion-update-cart').trigger('click');
