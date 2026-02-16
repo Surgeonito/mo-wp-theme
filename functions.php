@@ -922,6 +922,35 @@ function MO_thanyou_section($order_id) {
 
     </section>
     <?php
+    $purchase = [
+        'event'       => 'purchase',
+        'order_value' => (float) $order->get_total(),                  // total order value
+        'order_id'    => $order->get_order_number(),                   // human-friendly number
+        'currency'    => $order->get_currency(),                       // helpful for tags
+        'enhanced_conversion_data' => [
+            'email'        => $order->get_billing_email(),
+            // Strip non-digits for phone (Google recommends E.164; adjust if you store + prefix)
+            'phone_number' => preg_replace('/\D+/', '', (string) $order->get_billing_phone()),
+            'first_name'   => $order->get_billing_first_name(),
+            'last_name'    => $order->get_billing_last_name(),
+            'street'       => $order->get_billing_address_1(),
+            'city'         => $order->get_billing_city(),
+            'region'       => $order->get_billing_state(),
+            'country'      => $order->get_billing_country(),
+            'postal_code'  => $order->get_billing_postcode(),
+        ],
+    ];
+
+    // Optionally avoid duplicate fires if page is revisited:
+    // if ($order->get_meta('_purchase_push_sent')) return;
+    // $order->update_meta_data('_purchase_push_sent', 1);
+    // $order->save();
+
+    // Output the script
+    echo '<script>';
+    echo 'window.dataLayer = window.dataLayer || [];';
+    echo 'window.dataLayer.push(' . wp_json_encode($purchase, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . ');';
+    echo '</script>';
 }
 add_action('woocommerce_thankyou', 'MO_thanyou_section', 10, 1);
 /*
@@ -2907,3 +2936,10 @@ If the issue persists, please contact your card issuer.',
 
     return $revised_messages;
 }, 10, 3 );
+add_filter( 'woocommerce_single_product_carousel_options', function( $options ) {
+
+    $options['prevText'] = '&#10094;';
+    $options['nextText'] = '&#10095;';
+
+    return $options;
+} );
